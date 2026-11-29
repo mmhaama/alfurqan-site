@@ -1,8 +1,15 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "nl.alfurqanacademie.app",
-    "sha256_cert_fingerprints": ["C8:A5:9A:5B:86:2A:22:A6:17:34:34:49:95:FF:5C:B7:0B:E6:92:2C:B7:51:BE:D2:0A:7A:A9:CD:A5:9F:6E:C5"]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "nl.alfurqanacademie.app",
+      "sha256_cert_fingerprints": [
+        "44:A9:B2:BF:71:FC:E8:E1:91:2B:59:0C:9E:3B:F5:9F:B4:64:31:50:46:1C:32:EE:B1:BB:0F:77:D7:59:F1:AA",
+        "C8:A5:9A:5B:86:2A:22:A6:17:34:34:49:95:FF:5C:B7:0B:E6:92:2C:B7:51:BE:D2:0A:7A:A9:CD:A5:9F:6E:C5"
+      ]
+    }
   }
-}]
+]
