@@ -1,0 +1,59 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>إدارة إذاعات أثير القرآن</title><style>
+body{margin:0 auto;max-width:640px;background:#faf7ef;color:#1d2b26;font-family:system-ui,sans-serif;padding:16px 16px 90px}
+h1{color:#0f4d3c;font-size:22px;margin:0}.m{color:#6b746f;font-size:13px}a{color:#0f4d3c}
+.c{background:#fff;border:1px solid #e6e0d0;border-radius:16px;padding:12px;margin-top:12px}
+input{width:100%;box-sizing:border-box;border:1px solid #d9d3c2;border-radius:999px;padding:9px 14px;font:inherit;background:#fff}
+.r{display:flex;gap:6px;align-items:center;margin-top:8px}
+button{border:1px solid #0f4d3c;color:#0f4d3c;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+.del{border-color:#b4432f;color:#b4432f}.h{cursor:pointer}
+#save{position:fixed;bottom:12px;left:16px;right:16px;max-width:608px;margin:auto;background:#0f4d3c;color:#fff;padding:13px;font-size:16px}
+#save:disabled{opacity:.5}</style></head><body>
+<a href="admin.html">← لوحة الإدارة</a><h1>📻 إدارة إذاعات أثير القرآن</h1><div class="m" id="st">جارٍ التحميل…</div>
+<div class="r"><input id="q" placeholder="🔍 ابحث عن إذاعة"><button id="add">＋ إضافة</button></div>
+<div id="list"></div><button id="save" disabled>💾 حفظ على GitHub</button>
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbz0SWv9GEW0fZg3ZYK_D5MAnx4cjc0Y8_Wfx_EydxjNKcKvpnCTUqCKw-IbWif-uOg/exec';
+let data,sha,dirty=false,open=null,audio=new Audio();
+const $=id=>document.getElementById(id);
+const api=p=>fetch(API_URL,{method:'POST',body:JSON.stringify({...p,session:localStorage.getItem('sess')})}).then(r=>r.json()).then(d=>{if(d.session)localStorage.setItem('sess',d.session);return d});
+const list=()=>Array.isArray(data)?data:data.stations;
+function el(t,props,...kids){const e=Object.assign(document.createElement(t),props);e.append(...kids);return e}
+function status(t){$('st').textContent=t}
+function touch(){dirty=true;$('save').disabled=false}
+function links(s){return [...new Set([s.stream_url,...(s.urls||[])].filter(x=>x!==undefined))]}
+function setLinks(s,a){s.stream_url=a[0]||'';s.urls=a;touch()}
+function field(label,value,ltr,on){const i=el('input',{value:value||'',dir:ltr?'ltr':'rtl'});i.oninput=()=>{on(i.value);touch()};return el('div',{},el('div',{className:'m'},label),i)}
+function card(s){
+ const head=el('div',{className:'h'},el('b',{},(s.names&&s.names.ar)||s.name||'إذاعة جديدة'),el('div',{className:'m'},[s.country_ar||s.country,links(s).length+' روابط'].filter(Boolean).join(' · ')));
+ head.onclick=()=>{open=open===s?null:s;render()};
+ const c=el('div',{className:'c'},head);if(open!==s)return c;
+ s.names=s.names||{};
+ c.append(field('الاسم (عربي)',s.names.ar,false,v=>s.names.ar=v),field('Nederlands',s.names.nl,true,v=>s.names.nl=v),field('English',s.names.en||s.name,true,v=>{s.name=v;s.names.en=v}));
+ const a=links(s);if(!a.length)a.push('');
+ a.forEach((u,n)=>{const i=el('input',{value:u,dir:'ltr'});i.oninput=()=>{a[n]=i.value.trim();setLinks(s,a)};
+  const play=el('button',{},'▶ تجربة');play.onclick=()=>{if(!audio.paused&&audio.dataset.u===a[n]){audio.pause();play.textContent='▶ تجربة';return}
+   audio.pause();audio=new Audio(a[n]);audio.dataset.u=a[n];play.textContent='…';
+   audio.onplaying=()=>play.textContent='⏹ يعمل';audio.onerror=()=>play.textContent='✖ لا يعمل';audio.play().catch(()=>play.textContent='✖ لا يعمل')};
+  const r=el('div',{className:'r'},i,play);
+  if(n){const x=el('button',{className:'del'},'✕');x.onclick=()=>{a.splice(n,1);setLinks(s,a);render()};r.append(x)}
+  c.append(el('div',{className:'m'},n?'رابط بديل':'الرابط الأساسي'),r)});
+ const more=el('button',{},'＋ رابط بديل');more.onclick=()=>{s.urls=[...a,''];touch();render()};
+ const del=el('button',{className:'del'},'حذف الإذاعة');del.onclick=()=>{if(confirm('حذف «'+((s.names&&s.names.ar)||s.name)+'»؟')){list().splice(list().indexOf(s),1);open=null;touch();render()}};
+ c.append(el('div',{className:'r'},more,el('span',{style:'flex:1'}),del));return c}
+function render(){const q=$('q').value.trim().toLowerCase();
+ const hit=list().filter(s=>s===open||!q||[s.name,s.names&&s.names.nl,s.names&&s.names.en,s.names&&s.names.ar,s.country_ar].join(' ').toLowerCase().includes(q));
+ $('list').replaceChildren(...hit.slice(0,60).map(card));
+ status(list().length+' إذاعة'+(hit.length>60?' · يظهر أول 60، استخدم البحث':'')+(dirty?' · تعديلات غير محفوظة':''))}
+$('q').oninput=render;
+$('add').onclick=()=>{const ids=list().map(s=>+s.id||0);const s={id:Math.max(0,...ids)+1,name:'',names:{},type:'',country:'',country_ar:'',stream_url:'',urls:[''],codec:'',bitrate:0,replaces:[]};list().unshift(s);open=s;$('q').value='';touch();render()};
+$('save').onclick=async()=>{
+ for(const s of list()){s.urls=links(s).filter(Boolean);s.stream_url=s.urls[0]||'';s.name=s.name||(s.names&&s.names.ar)||'';
+  if(!s.name||!s.urls.length||s.urls.some(u=>!/^https?:\/\//.test(u))){open=s;render();return alert('أكمل الاسم والروابط (تبدأ بـ http) لهذه الإذاعة')}}
+ $('save').disabled=true;status('جارٍ الحفظ…');
+ try{const r=await api({action:'stationsSave',sha,content:'[\n'+list().map(x=>JSON.stringify(x)).join(',\n')+'\n]\n'});
+  if(!r.ok)throw new Error(r.error);sha=r.sha;dirty=false;render();status('✅ تم الحفظ على GitHub')}
+ catch(e){$('save').disabled=false;status('تعذر الحفظ: '+e.message)}};
+onbeforeunload=e=>{if(dirty)e.preventDefault()};
+(async()=>{try{const r=await api({action:'stationsGet'});if(!r.ok)throw new Error(r.error);data=JSON.parse(r.content);sha=r.sha;render()}
+catch(e){status('تعذر التحميل ('+e.message+'). سجّل الدخول من لوحة الإدارة بحساب المدير.')}})();
+</script></body></html>
