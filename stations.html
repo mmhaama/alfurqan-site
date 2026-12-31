@@ -7,10 +7,10 @@ input{width:100%;box-sizing:border-box;border:1px solid #d9d3c2;border-radius:99
 button{border:1px solid #0f4d3c;color:#0f4d3c;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
 .del{border-color:#b4432f;color:#b4432f}.h{cursor:pointer}
 #save{position:fixed;bottom:12px;left:16px;right:16px;max-width:608px;margin:auto;background:#0f4d3c;color:#fff;padding:13px;font-size:16px}
-#save:disabled{opacity:.5}</style></head><body>
+#save:disabled{opacity:.5}.t{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.on{background:#0f4d3c;color:#fff}select{width:100%;border:1px solid #d9d3c2;border-radius:999px;padding:9px 14px;font:inherit;background:#fff}.row{display:flex;gap:10px;align-items:center}.row>.h{flex:1}.arr{display:flex;flex-direction:column;gap:4px}</style></head><body>
 <a href="admin.html">← لوحة الإدارة</a><h1>📻 إدارة إذاعات أثير القرآن</h1><div class="m" id="st">جارٍ التحميل…</div>
 <div class="r"><input id="q" placeholder="🔍 ابحث عن إذاعة"><button id="add">＋ إضافة</button></div>
-<div id="list"></div><button id="save" disabled>💾 حفظ على GitHub</button>
+<div class="t" id="tabs"></div><div id="list"></div><button id="save" disabled>💾 حفظ على GitHub</button>
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbz0SWv9GEW0fZg3ZYK_D5MAnx4cjc0Y8_Wfx_EydxjNKcKvpnCTUqCKw-IbWif-uOg/exec';
 let data,sha,dirty=false,open=null,audio=new Audio();
@@ -23,10 +23,19 @@ function touch(){dirty=true;$('save').disabled=false}
 function links(s){return [...new Set([s.stream_url,...(s.urls||[])].filter(x=>x!==undefined))]}
 function setLinks(s,a){s.stream_url=a[0]||'';s.urls=a;touch()}
 function field(label,value,ltr,on){const i=el('input',{value:value||'',dir:ltr?'ltr':'rtl'});i.oninput=()=>{on(i.value);touch()};return el('div',{},el('div',{className:'m'},label),i)}
+const TABS=[['quran_live','القرآن مباشر'],['reciter','القراء'],['lesson','دروس'],['islamic','إسلامية'],['translation','ترجمات'],['tv','قنوات']];
+let tab='';
+const same=s=>list().filter(x=>x.type===s.type);
+function moveTo(s,n){const g=same(s),t=g[Math.max(0,Math.min(g.length-1,n))];if(!t||t===s)return;const down=g.indexOf(t)>g.indexOf(s),a=list();a.splice(a.indexOf(s),1);a.splice(a.indexOf(t)+(down?1:0),0,s);touch();render()}
 function card(s){
- const head=el('div',{className:'h'},el('b',{},(s.names&&s.names.ar)||s.name||'إذاعة جديدة'),el('div',{className:'m'},[s.country_ar||s.country,links(s).length+' روابط'].filter(Boolean).join(' · ')));
+ const head=el('div',{className:'h'},el('b',{},(tab?(same(s).indexOf(s)+1)+'. ':'')+((s.names&&s.names.ar)||s.name||'إذاعة جديدة')),el('div',{className:'m'},[s.country_ar||s.country,links(s).length+' روابط'].filter(Boolean).join(' · ')));
  head.onclick=()=>{open=open===s?null:s;render()};
- const c=el('div',{className:'c'},head);if(open!==s)return c;
+ const top=el('div',{className:'row'});
+ if(tab){const up=el('button',{},'▲'),dn=el('button',{},'▼');up.onclick=()=>moveTo(s,same(s).indexOf(s)-1);dn.onclick=()=>moveTo(s,same(s).indexOf(s)+1);top.append(el('div',{className:'arr'},up,dn))}
+ top.append(head);const c=el('div',{className:'c'},top);if(open!==s)return c;
+ const sel=el('select',{},...TABS.map(([k,t])=>el('option',{value:k},t)));sel.value=s.type;sel.onchange=()=>{s.type=sel.value;if(tab)tab=sel.value;touch();render()};
+ const pos=el('input',{type:'number',min:1,max:same(s).length,value:same(s).indexOf(s)+1});pos.onchange=()=>moveTo(s,(+pos.value||1)-1);
+ c.append(el('div',{className:'m'},'التبويب'),sel,el('div',{className:'m'},'الترتيب داخل التبويب (من '+same(s).length+')'),pos);
  s.names=s.names||{};
  c.append(field('الاسم (عربي)',s.names.ar,false,v=>s.names.ar=v),field('Nederlands',s.names.nl,true,v=>s.names.nl=v),field('English',s.names.en||s.name,true,v=>{s.name=v;s.names.en=v}));
  const a=links(s);if(!a.length)a.push('');
@@ -41,11 +50,12 @@ function card(s){
  const del=el('button',{className:'del'},'حذف الإذاعة');del.onclick=()=>{if(confirm('حذف «'+((s.names&&s.names.ar)||s.name)+'»؟')){list().splice(list().indexOf(s),1);open=null;touch();render()}};
  c.append(el('div',{className:'r'},more,el('span',{style:'flex:1'}),del));return c}
 function render(){const q=$('q').value.trim().toLowerCase();
- const hit=list().filter(s=>s===open||!q||[s.name,s.names&&s.names.nl,s.names&&s.names.en,s.names&&s.names.ar,s.country_ar].join(' ').toLowerCase().includes(q));
- $('list').replaceChildren(...hit.slice(0,60).map(card));
- status(list().length+' إذاعة'+(hit.length>60?' · يظهر أول 60، استخدم البحث':'')+(dirty?' · تعديلات غير محفوظة':''))}
+ $('tabs').replaceChildren(...[['','الكل'],...TABS].map(([k,t])=>{const b=el('button',{className:k===tab?'on':''},t+' '+(k?list().filter(x=>x.type===k).length:list().length));b.onclick=()=>{tab=k;open=null;render()};return b}));
+ const hit=list().filter(s=>s===open||(!tab||s.type===tab)&&(!q||[s.name,s.names&&s.names.nl,s.names&&s.names.en,s.names&&s.names.ar,s.country_ar].join(' ').toLowerCase().includes(q)));
+ $('list').replaceChildren(...hit.map(card));
+ status(list().length+' إذاعة'+(dirty?' · تعديلات غير محفوظة':''))}
 $('q').oninput=render;
-$('add').onclick=()=>{const ids=list().map(s=>+s.id||0);const s={id:Math.max(0,...ids)+1,name:'',names:{},type:'',country:'',country_ar:'',stream_url:'',urls:[''],codec:'',bitrate:0,replaces:[]};list().unshift(s);open=s;$('q').value='';touch();render()};
+$('add').onclick=()=>{const ids=list().map(s=>+s.id||0);const s={id:Math.max(0,...ids)+1,name:'',names:{},type:tab||'quran_live',country:'',country_ar:'',stream_url:'',urls:[''],codec:'',bitrate:0,replaces:[]};list().unshift(s);open=s;$('q').value='';touch();render()};
 $('save').onclick=async()=>{
  for(const s of list()){s.urls=links(s).filter(Boolean);s.stream_url=s.urls[0]||'';s.name=s.name||(s.names&&s.names.ar)||'';
   if(!s.name||!s.urls.length||s.urls.some(u=>!/^https?:\/\//.test(u))){open=s;render();return alert('أكمل الاسم والروابط (تبدأ بـ http) لهذه الإذاعة')}}
