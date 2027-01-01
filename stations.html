@@ -60,7 +60,8 @@ async function check(stations){if(run)return;
  report()}
 const title=s=>(s.names&&s.names.ar)||s.name||'إذاعة جديدة';
 function item(icon,s,note){const e=el('button',{},'تعديل'),r=el('button',{title:'إعادة فحص هذه الإذاعة'},'↻');e.onclick=()=>show(s);r.onclick=()=>check([s]);r.disabled=!!run;
- return el('div',{className:'it'},el('div',{},el('b',{},icon+' '+title(s)),el('div',{className:'m'},note)),el('div',{},r,e))}
+ return el('div',{className:'it'},el('div',{},el('b',{},icon+' '+title(s)),el('div',{className:'m'},note)),el('div',{},r,e,trash(s)))}
+function trash(s){const d=el('button',{className:'del',title:'حذف'},'🗑');d.onclick=()=>remove(s);return d}
 function report(){if(!run&&!checked.size)return;
  const was=$('rep').querySelector('details'),shown=was&&was.open,all=list(),urls=[...new Set(all.flatMap(s=>links(s).filter(Boolean)))];
  const n=v=>urls.filter(u=>checked.get(u)===v).length,box=el('div',{className:'c'});
@@ -209,6 +210,7 @@ function renderSheet(){const s=open;if(!s||!list().includes(s)){$('sheet').repla
  const ok=el('button',{className:'on'},'تم'),no=el('button',{},'إلغاء');
  ok.onclick=()=>{if(!(s.names.ar||s.name)||!links(s).some(Boolean))return alert('أدخل الاسم والرابط');close(true)};no.onclick=()=>close(false);
  box.append(el('div',{className:'adm'},ok,no));
+ if(!backup.isNew){const d=el('button',{className:'del'},'🗑 حذف الإذاعة');d.onclick=()=>{remove(s);if(!list().includes(s)){open=null;backup=null;renderSheet()}};box.append(el('div',{className:'adm'},d))}
  $('sheet').replaceChildren(el('div',{className:'shade'},box));box.scrollTop=at}
 function tvTick(s){if(!tv)return el('div',{className:'m'},'تعذر تحميل ملف الشاشة');
  const c=claim.get(s),box=el('input',{type:'checkbox',checked:!!(c&&c.want)});box.style.cssText='width:auto;margin:0';
