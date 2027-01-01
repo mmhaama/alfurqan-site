@@ -5,7 +5,7 @@ h1{color:#0f4d3c;font-size:22px;margin:6px 0}.m{color:#6b746f;font-size:13px}a{c
 input,select{width:100%;box-sizing:border-box;border:1px solid #d9d3c2;border-radius:999px;padding:9px 14px;font:inherit;background:#fff;margin-top:4px}
 button{border:1px solid #0f4d3c;color:#0f4d3c;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
 .on{background:#0f4d3c;color:#fff}.del{border-color:#b4432f;color:#b4432f}
-.t{display:flex;gap:6px;margin-top:10px}.t button{flex:1}#add{display:block;width:100%;margin-top:10px;padding:10px;font-weight:bold}
+.t{display:flex;gap:6px;margin-top:10px}.t button{flex:1}#add[hidden]{display:none}#add{display:block;width:100%;margin-top:10px;padding:10px;font-weight:bold}
 .row{display:flex;gap:8px;align-items:center}.row>div{flex:1;min-width:0;overflow-wrap:anywhere}.row>.arr{flex:none;display:flex;flex-direction:column;gap:3px}.arr button{padding:2px 9px;font-size:11px}.row img{width:56px;height:56px;object-fit:cover;border-radius:10px}
 #save{position:fixed;bottom:12px;left:16px;right:16px;max-width:608px;margin:auto;background:#0f4d3c;color:#fff;padding:13px;font-size:16px}#save:disabled{opacity:.5}
 </style></head><body>
@@ -15,13 +15,15 @@ button{border:1px solid #0f4d3c;color:#0f4d3c;background:#fff;border-radius:999p
 const API_URL='https://script.google.com/macros/s/AKfycbz0SWv9GEW0fZg3ZYK_D5MAnx4cjc0Y8_Wfx_EydxjNKcKvpnCTUqCKw-IbWif-uOg/exec';
 let data,sha,dirty=false,open=null,tab='adhan',audio=new Audio(),playing=null;
 const $=id=>document.getElementById(id);
-const api=p=>fetch(API_URL,{method:'POST',body:JSON.stringify({...p,file:'content',session:localStorage.getItem('sess')})}).then(r=>r.json()).then(d=>{if(d.session)localStorage.setItem('sess',d.session);return d});
+const api=p=>fetch(API_URL,{method:'POST',body:JSON.stringify({file:'content',...p,session:localStorage.getItem('sess')})}).then(r=>r.json()).then(d=>{if(d.session)localStorage.setItem('sess',d.session);return d});
 function el(t,props,...kids){const e=Object.assign(document.createElement(t),props);e.append(...kids);return e}
 function status(t){$('st').textContent=t}
 function touch(){dirty=true;$('save').disabled=false;status('تعديلات غير محفوظة')}
 const T={adhan:['الأذان','＋ إضافة أذان برابط','عند الاختيار في التطبيق تظهر هذه القائمة، ويبقى أذان البخاري المدمج دائماً.'],
  backgrounds:['الخلفيات','＋ إضافة صورة لدولة','صورة الدولة تحل محل الصورة المدمجة. الأفضل صورة طولية أصغر من ‎500 كيلوبايت، بلا حقوق.'],
- reciters:['التسجيلات','＋ إضافة قارئ','قراء التسجيلات النادرة من موقع archive.org.']};
+ reciters:['التسجيلات','＋ إضافة قارئ','قراء التسجيلات النادرة من موقع archive.org.'],
+ sounds:['الأصوات','','أصوات إشعارات التذكيرات في التطبيق، وتتناوب بالترتيب. ملف قصير (أقل من ‎8 ثوانٍ و‎600 كيلوبايت) تملك حق استخدامه.']};
+const V={salawat:['الصلاة على النبي ﷺ','صوتا الصلاة المدمجان في التطبيق'],subhan:['سبحان الله وبحمده','نغمة الهاتف'],hamd:['الحمد لله','نغمة الهاتف'],hawqala:['لا حول ولا قوة إلا بالله','نغمة الهاتف'],istighfar:['أستغفر الله','نغمة الهاتف']};
 function field(label,value,ltr,on,extra){const i=el('input',{value:value||'',dir:ltr?'ltr':'rtl',...extra});i.oninput=()=>{on(i.value.trim());touch()};return el('div',{},el('div',{className:'m'},label),i)}
 const archiveId=v=>{const m=v.match(/archive\.org\/(?:details|download|metadata)\/([A-Za-z0-9._-]+)/);return m?m[1]:v};
 const name=x=>tab==='backgrounds'?(x.ar||x.country||'صورة جديدة'):(x.ar||'عنصر جديد');
@@ -34,9 +36,33 @@ function form(x){const f=el('div',{});
  else if(tab==='backgrounds'){f.append(field('الدولة (كما هي بالإنجليزية في ملف الإذاعات)',x.country,true,v=>x.country=v,{}),field('اسم الدولة بالعربية',x.ar,false,v=>x.ar=v),field('رابط الصورة (https)',x.url,true,v=>x.url=v));f.querySelector('input').setAttribute('list','countries')}
  else{f.append(field('رابط صفحة التلاوات في archive.org',x.id?'https://archive.org/details/'+x.id:'',true,v=>x.id=archiveId(v)),field('الاسم (عربي)',x.ar,false,v=>x.ar=v),field('English',x.en,true,v=>x.en=v),field('Nederlands',x.nl,true,v=>x.nl=v))}
  return f}
+const count=k=>k==='sounds'?Object.values(data.sounds).reduce((n,a)=>n+a.length,0):data[k].length;
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+async function upload(key,f){const ext=(f.name.split('.').pop()||'').toLowerCase();
+ if(!['mp3','ogg','m4a','wav'].includes(ext))return alert('اختر ملف صوت: mp3 أو ogg أو m4a أو wav');
+ if(f.size>600000)return alert('الملف أكبر من 600 كيلوبايت. استخدم مقطعاً أقصر.');
+ status('جارٍ رفع الملف…');
+ try{const r=await api({action:'stationsSave',file:'sound',name:key+'-'+Date.now().toString(36)+'.'+ext,content:await b64(f)});
+  if(!r.ok)throw new Error(r.error);data.sounds[key].push({ar:f.name.replace(/\.[^.]+$/,''),url:r.url});touch();render();status('رُفع الملف. اضغط «حفظ ونشر» ليصل إلى التطبيق.')}
+ catch(e){status('تعذر الرفع: '+e.message)}}
+function soundRow(a,x,n){const row=el('div',{className:'row'},el('b',{},(n+1)+'.'));
+ const i=el('input',{value:x.ar||'',placeholder:'اسم الصوت'});i.oninput=()=>{x.ar=i.value.trim();touch()};
+ const link=el('input',{value:x.url||'',dir:'ltr',placeholder:'https://…'});link.oninput=()=>{x.url=link.value.trim();touch()};
+ row.append(el('div',{},i,link));
+ const p=el('button',{title:'استماع'},playing===x?'⏹':'▶');p.onclick=()=>play(x,p);
+ const move=d=>{const m=n+d;if(m<0||m>=a.length)return;[a[n],a[m]]=[a[m],a[n]];touch();render()};
+ const up=el('button',{title:'لأعلى',disabled:n===0},'▲'),dn=el('button',{title:'لأسفل',disabled:n===a.length-1},'▼');up.onclick=()=>move(-1);dn.onclick=()=>move(1);
+ const del=el('button',{className:'del',title:'حذف'},'🗑');del.onclick=()=>{if(confirm('حذف «'+(x.ar||'الصوت')+'»؟')){a.splice(n,1);touch();render()}};
+ row.append(p,el('div',{className:'arr'},up,dn),del);return row}
+function soundCard(k){const a=data.sounds[k];
+ const file=el('input',{type:'file',accept:'audio/*,.mp3,.ogg,.m4a,.wav',hidden:true,id:'f-'+k});file.onchange=()=>{if(file.files[0])upload(k,file.files[0])};
+ const up=el('button',{},'⬆ رفع ملف');up.onclick=()=>file.click();
+ const add=el('button',{},'＋ رابط');add.onclick=()=>{a.push({ar:'',url:''});touch();render()};
+ return el('div',{className:'c',id:'s-'+k},el('b',{},V[k][0]),...(a.length?a.map((x,n)=>soundRow(a,x,n)):[el('div',{className:'m'},'لا يوجد صوت مضاف — يُستخدم: '+V[k][1])]),el('div',{className:'t'},up,add),file)}
 function render(){const a=data[tab];
- $('tabs').replaceChildren(...Object.keys(T).map(k=>{const b=el('button',{className:k===tab?'on':''},T[k][0]+' '+data[k].length);b.onclick=()=>{tab=k;open=null;audio.pause();playing=null;render()};return b}));
- $('add').textContent=T[tab][1];$('hint').textContent=T[tab][2];
+ $('tabs').replaceChildren(...Object.keys(T).map(k=>{const b=el('button',{className:k===tab?'on':''},T[k][0]+' '+count(k));b.onclick=()=>{tab=k;open=null;audio.pause();playing=null;render()};return b}));
+ $('add').textContent=T[tab][1];$('add').hidden=tab==='sounds';$('hint').textContent=T[tab][2];
+ if(tab==='sounds')return $('list').replaceChildren(...Object.keys(V).map(soundCard));
  $('list').replaceChildren(...a.map((x,n)=>{const edit=el('button',{title:'تعديل'},'✎'),del=el('button',{className:'del',title:'حذف'},'🗑');
   edit.onclick=()=>{open=open===x?null:x;render()};del.onclick=()=>{if(confirm('حذف «'+name(x)+'»؟')){a.splice(n,1);open=null;touch();render()}};
   const row=el('div',{className:'row'},el('b',{},(n+1)+'.'));
@@ -47,19 +73,20 @@ function render(){const a=data[tab];
   row.append(edit,del);return el('div',{className:'c',id:open===x?'cur':''},row,...(open===x?[form(x)]:[]))}))}
 $('add').onclick=()=>{const x=tab==='adhan'?{id:'a'+Date.now().toString(36),ar:'',en:'',url:''}:tab==='backgrounds'?{country:'',ar:'',url:''}:{id:'',ar:'',en:'',nl:''};data[tab].push(x);open=x;touch();render();$('cur').scrollIntoView()};
 function problem(){const https=u=>/^https:\/\/\S/.test(u||'');
- for(const k of Object.keys(T))for(const x of data[k]){
+ for(const a of Object.values(data.sounds))for(const x of a)if(!https(x.url)){tab='sounds';open=null;render();return 'أكمل رابط الصوت (يبدأ بـ https) أو احذفه'}
+ for(const k of Object.keys(T).filter(k=>k!=='sounds'))for(const x of data[k]){
   const bad=k==='adhan'?(!x.ar||!https(x.url)?'أكمل الاسم ورابط الصوت (يبدأ بـ https)':''):k==='backgrounds'?(!x.country||!https(x.url)?'أكمل الدولة ورابط الصورة (يبدأ بـ https)':''):(!x.ar||!/^[A-Za-z0-9._-]+$/.test(x.id||'')?'أكمل الاسم ورابط صفحة archive.org':'');
   if(bad){tab=k;open=x;render();return bad}}
  return ''}
 $('save').onclick=async()=>{const p=problem();if(p)return alert(p);
  $('save').disabled=true;status('جارٍ الحفظ…');
  const line=k=>' "'+k+'": ['+data[k].map(x=>'\n  '+JSON.stringify(x)).join(',')+(data[k].length?'\n ]':']');
- try{const r=await api({action:'stationsSave',sha,content:'{\n'+Object.keys(T).map(line).join(',\n')+'\n}\n'});
+ try{const r=await api({action:'stationsSave',sha,content:'{\n'+Object.keys(T).filter(k=>k!=='sounds').map(line).join(',\n')+',\n "sounds": '+JSON.stringify(data.sounds)+'\n}\n'});
   if(!r.ok)throw new Error(r.error);sha=r.sha;dirty=false;status('✅ تم النشر. يظهر في التطبيق عند تحديث الإذاعات أو خلال ساعات.')}
  catch(e){$('save').disabled=false;status('تعذر الحفظ: '+e.message)}};
 onbeforeunload=e=>{if(dirty)e.preventDefault()};
 (async()=>{try{const r=await api({action:'stationsGet'});if(!r.ok)throw new Error(r.error);const d=JSON.parse(r.content);if(Array.isArray(d))throw new Error('السكربت لم يُحدّث بعد');
- data={adhan:d.adhan||[],backgrounds:d.backgrounds||[],reciters:d.reciters||[]};sha=r.sha;$('add').disabled=false;render();status('جاهز')}
+ data={adhan:d.adhan||[],backgrounds:d.backgrounds||[],reciters:d.reciters||[],sounds:Object.fromEntries(Object.keys(V).map(k=>[k,(d.sounds&&d.sounds[k])||[]]))};sha=r.sha;$('add').disabled=false;render();status('جاهز')}
 catch(e){status('تعذر التحميل ('+e.message+'). سجّل الدخول من لوحة الإدارة بحساب المدير.')}})();
 fetch('https://raw.githubusercontent.com/mmhaama/atheer-stations/main/stations-app.json').then(r=>r.json()).then(s=>{const l=Array.isArray(s)?s:s.stations;$('countries').append(...[...new Map(l.filter(x=>x.country).map(x=>[x.country,x.country_ar])).entries()].map(([c,a])=>el('option',{value:c},a||c)))}).catch(()=>{});
 </script></body></html>
