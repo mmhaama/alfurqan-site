@@ -47,7 +47,8 @@ function card(s){
   if(n){const x=el('button',{className:'del'},'✕');x.onclick=()=>{a.splice(n,1);setLinks(s,a);render()};r.append(x)}
   c.append(el('div',{className:'m'},n?'رابط بديل':'الرابط الأساسي'),r)});
  const more=el('button',{},'＋ رابط بديل');more.onclick=()=>{s.urls=[...a,''];touch();render()};
- const del=el('button',{className:'del'},'حذف الإذاعة');del.onclick=()=>{if(confirm('حذف «'+((s.names&&s.names.ar)||s.name)+'»؟')){list().splice(list().indexOf(s),1);open=null;touch();render()}};
+ c.append(tvTick(s));
+ const del=el('button',{className:'del'},'حذف الإذاعة');del.onclick=()=>{if(confirm('حذف «'+((s.names&&s.names.ar)||s.name)+'»؟')){const t=claim.get(s);if(t&&t.rows.length)t.gone=confirm('حذفها من الشاشة أيضاً؟');list().splice(list().indexOf(s),1);open=null;touch();render()}};
  c.append(el('div',{className:'r'},more,el('span',{style:'flex:1'}),del));return c}
 const checked=new Map(),flagged=new Set();let run=null;
 const verifiable=u=>u.startsWith('https://')&&!/\.m3u8/i.test(u);
@@ -84,6 +85,36 @@ function report(){if(!run&&!checked.size)return;
   if(unsure.length){const d=el('details',{open:!!shown},el('summary',{},'تحتاج تحققاً ('+unsure.length+' إذاعة)'),el('div',{className:'m'},'روابط http أو m3u8 لا يستطيع المتصفح فحصها'),...unsure);box.append(d)}}
  $('rep').replaceChildren(box)}
 $('chk').onclick=()=>check(list());
+// the screen's own list (stations.tsv): name, link, volume, picture, English, Dutch
+let tv=null,tvSha,tvText;const claim=new Map();
+const key=u=>(u||'').trim().replace(/^https?:\/\//i,'').replace(/[\/;]+$/,''),nkey=n=>(n||'').trim().toLowerCase(),bytes=t=>new TextEncoder().encode(t).length;
+const tvJoin=()=>tv.map(c=>c.join('\t')).join('\n')+'\n';
+function tvRead(text){tvText=text;tv=text.split('\n').map(l=>l.replace(/\r$/,'')).filter(Boolean).map(l=>l.split('\t'));
+ claim.clear();const used=new Set(),oldest=[...list()].sort((a,b)=>(+a.id||0)-(+b.id||0));
+ const take=(s,row)=>{used.add(row);const c=claim.get(s)||{rows:[],orig:links(s).filter(Boolean),want:true};c.rows.push(row);claim.set(s,c)};
+ for(const s of oldest)for(const row of tv)if(!used.has(row)&&s.names&&nkey(row[0])===nkey(s.names.ar))take(s,row);
+ for(const s of oldest)for(const u of links(s).filter(Boolean))for(const row of tv)if(!used.has(row)&&key(row[1])===key(u))take(s,row)}
+function tvPlace(s,row){const g=same(s);for(let i=g.indexOf(s)-1;i>=0;i--){const c=claim.get(g[i]);if(c&&c.rows.length){tv.splice(tv.indexOf(c.rows[c.rows.length-1])+1,0,row);return}}tv.push(row)}
+const drop=row=>{const i=tv.indexOf(row);if(i>=0)tv.splice(i,1)};
+// carry the ticks and changed links over to the screen list
+function tvApply(){const all=list();
+ for(const [s,c] of claim){
+  if(!all.includes(s)){if(c.gone)c.rows.forEach(drop);continue}
+  if(!c.want){c.rows.forEach(drop);c.rows=[];continue}
+  const now=links(s).filter(Boolean);
+  if(!c.rows.length){const n=((s.names&&s.names.ar)||s.name).replace(/[\t\r\n]/g,' ').trim(),u=now[0];
+   if(bytes(n)>80||bytes(u)>160){open=s;render();throw new Error('الاسم أو الرابط أطول مما تقبله الشاشة')}
+   const row=[n,u,'0',/^(quran_live|reciter)$/.test(s.type)?'icon:quran':'',(s.names&&s.names.en)||'',(s.names&&s.names.nl)||''];tvPlace(s,row);c.rows.push(row);continue}
+  for(const row of [...c.rows]){if(now.some(u=>key(u)===key(row[1])))continue;
+   const i=c.orig.findIndex(u=>key(u)===key(row[1]));if(i<0)continue;
+   const u=now[i]||now[0];
+   if(c.rows.some(r=>r!==row&&key(r[1])===key(u))){drop(row);c.rows.splice(c.rows.indexOf(row),1)}else if(bytes(u)<=160)row[1]=u}
+ }}
+function tvTick(s){if(!tv)return el('div',{className:'m'},'تعذر تحميل ملف الشاشة');
+ const c=claim.get(s),box=el('input',{type:'checkbox',checked:!!(c&&c.want)});box.style.cssText='width:auto;margin:0';
+ box.onchange=()=>{const v=claim.get(s)||{rows:[],orig:links(s).filter(Boolean)};v.want=box.checked;claim.set(s,v);touch();render()};
+ const l=el('label',{className:'r'},box,el('b',{},'📺 أضف أيضاً إلى الشاشة'));
+ return el('div',{},l,el('div',{className:'m'},c&&c.rows.length?(c.want?'على الشاشة باسم: '+c.rows.map(r=>r[0]).join('، '):'ستُحذف من الشاشة عند الحفظ'):c&&c.want?'ستُضاف إلى الشاشة عند الحفظ':'غير موجودة على الشاشة'))}
 function render(){const q=$('q').value.trim().toLowerCase();
  $('tabs').replaceChildren(...[['','الكل'],...TABS].map(([k,t])=>{const b=el('button',{className:k===tab?'on':''},t+' '+(k?list().filter(x=>x.type===k).length:list().length));b.onclick=()=>{tab=k;open=null;render()};return b}));
  const hit=list().filter(s=>s===open||(!tab||s.type===tab)&&(!q||[s.name,s.names&&s.names.nl,s.names&&s.names.en,s.names&&s.names.ar,s.country_ar].join(' ').toLowerCase().includes(q)));
@@ -96,9 +127,15 @@ $('save').onclick=async()=>{
   if(!s.name||!s.urls.length||s.urls.some(u=>!/^https?:\/\//.test(u))){open=s;render();return alert('أكمل الاسم والروابط (تبدأ بـ http) لهذه الإذاعة')}}
  $('save').disabled=true;status('جارٍ الحفظ…');
  try{const r=await api({action:'stationsSave',sha,content:'[\n'+list().map(x=>JSON.stringify(x)).join(',\n')+'\n]\n'});
-  if(!r.ok)throw new Error(r.error);sha=r.sha;dirty=false;render();status('✅ تم الحفظ على GitHub')}
+  if(!r.ok)throw new Error(r.error);sha=r.sha;
+  let note='';
+  if(tv){tvApply();const text=tvJoin();
+   if(text!==tvText){const t=await api({action:'stationsSave',file:'screen',sha:tvSha,content:text});if(!t.ok)throw new Error('ملف الشاشة: '+t.error);tvSha=t.sha;note=' (التطبيق والشاشة)'}
+   tvRead(text)}
+  dirty=false;render();status('✅ تم الحفظ على GitHub'+note)}
  catch(e){$('save').disabled=false;status('تعذر الحفظ: '+e.message)}};
 onbeforeunload=e=>{if(dirty)e.preventDefault()};
-(async()=>{try{const r=await api({action:'stationsGet'});if(!r.ok)throw new Error(r.error);data=JSON.parse(r.content);sha=r.sha;render()}
+(async()=>{try{const r=await api({action:'stationsGet'});if(!r.ok)throw new Error(r.error);data=JSON.parse(r.content);sha=r.sha;render();
+ const t=await api({action:'stationsGet',file:'screen'}).catch(()=>({}));if(t.ok&&t.content[0]!=='['){tvRead(t.content);tvSha=t.sha;render()}}
 catch(e){status('تعذر التحميل ('+e.message+'). سجّل الدخول من لوحة الإدارة بحساب المدير.')}})();
 </script></body></html>
