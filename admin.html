@@ -52,6 +52,15 @@
   .stale{color:var(--bad)} .fresh{color:var(--ok)}
   #gbtn{min-height:44px;margin-top:8px}
   .msg.err{color:var(--bad)}
+  .atheer h2{margin:0;color:var(--green);font-size:1.25rem}
+  .atheer .at-sub{border-bottom:1px solid var(--line);padding-bottom:10px}
+  .atheer h3{margin:12px 0 8px;color:#9a7420;font-size:1rem}
+  .at-go{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .at-go a{background:var(--green);color:#fff;border-radius:14px;padding:14px 10px;text-align:center;text-decoration:none}
+  .at-go b,.at-go span{display:block}.at-go span{font-size:.82rem;color:#cfe3da}
+  .at-file{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f3f7f4;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+  .at-file b{display:block;color:var(--green)}
+  .at-file code{display:block;font-size:.7rem;color:var(--muted);text-align:right;word-break:break-all}
   @media(max-width:820px){
     table,thead,tbody,tr,td{display:block;width:100%} thead{display:none}
     tr{border-top:1px solid var(--line);padding:8px 4px} td{border:0;padding:3px 6px}
@@ -77,11 +86,23 @@
   <div class="msg err" id="err"></div>
 
   <section id="app" class="hidden">
-    <div class="card" style="margin-bottom:12px">
-      <b>📻 ملف إذاعات أثير القرآن</b><br>
-      <a href="/radio.json" target="_blank" rel="noopener" dir="ltr">alfurqanacademie.nl/radio.json</a>
-      <span class="muted">— ملف نسخة احتياطية من ملف الإذاعات الخاص بتطبيق أثير القرآن</span><br>
-      <a href="https://github.com/mmhaama/atheer-stations/blob/main/stations-app.json" target="_blank" rel="noopener" dir="ltr" style="word-break:break-all">github.com/mmhaama/atheer-stations/blob/main/stations-app.json</a><br><a href="stations.html" style="display:inline-block;margin-top:8px"><b>✏️ تعديل الإذاعات</b></a><br><a href="content.html" style="display:inline-block;margin-top:8px"><b>🎛️ إدارة الأذان والخلفيات والتسجيلات</b></a>
+    <div class="card atheer" style="margin-bottom:12px">
+      <h2>📻 تطبيق أثير القرآن</h2>
+      <div class="muted at-sub">الإذاعات والأذان والخلفيات</div>
+      <h3>الإدارة</h3>
+      <div class="at-go">
+        <a href="stations.html"><b>✏️ تعديل الإذاعات</b><span>إضافة وحذف وترتيب</span></a>
+        <a href="content.html"><b>🎛️ الأذان والخلفيات</b><span>والتسجيلات</span></a>
+      </div>
+      <h3>ملفات الإذاعات</h3>
+      <div class="at-file">
+        <div><b>الملف الأساسي</b><span class="muted">على GitHub، ويقرأه التطبيق</span><code dir="ltr">atheer-stations / stations-app.json</code></div>
+        <a class="pill" href="https://github.com/mmhaama/atheer-stations/blob/main/stations-app.json" target="_blank" rel="noopener">فتح</a>
+      </div>
+      <div class="at-file">
+        <div><b>النسخة الاحتياطية</b><span class="muted">على موقع الأكاديمية</span><code dir="ltr">alfurqanacademie.nl / radio.json</code></div>
+        <a class="pill" href="/radio.json" target="_blank" rel="noopener">فتح</a>
+      </div>
     </div>
     <div class="tiles" id="tiles"></div>
     <div class="tools">
