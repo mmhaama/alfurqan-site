@@ -91,10 +91,14 @@ const key=u=>(u||'').trim().replace(/^https?:\/\//i,'').replace(/[\/;]+$/,''),nk
 const tvJoin=()=>tv.map(c=>c.join('\t')).join('\n')+'\n';
 function tvRead(text){tvText=text;tv=text.split('\n').map(l=>l.replace(/\r$/,'')).filter(Boolean).map(l=>l.split('\t'));
  claim.clear();const used=new Set(),oldest=[...list()].sort((a,b)=>(+a.id||0)-(+b.id||0));
- const take=(s,row)=>{used.add(row);const c=claim.get(s)||{rows:[],orig:links(s).filter(Boolean),want:true};c.rows.push(row);claim.set(s,c)};
+ const take=(s,row)=>{used.add(row);const c=claim.get(s)||{rows:[],orig:links(s).filter(Boolean),type:s.type,want:true};c.rows.push(row);claim.set(s,c)};
  for(const s of oldest)for(const row of tv)if(!used.has(row)&&s.names&&nkey(row[0])===nkey(s.names.ar))take(s,row);
  for(const s of oldest)for(const u of links(s).filter(Boolean))for(const row of tv)if(!used.has(row)&&key(row[1])===key(u))take(s,row)}
-function tvPlace(s,row){const g=same(s);for(let i=g.indexOf(s)-1;i>=0;i--){const c=claim.get(g[i]);if(c&&c.rows.length){tv.splice(tv.indexOf(c.rows[c.rows.length-1])+1,0,row);return}}tv.push(row)}
+function tvPlace(s,row){const g=same(s);for(let i=g.indexOf(s)-1;i>=0;i--){const c=claim.get(g[i]);if(c&&c.rows.length){tv.splice(tv.indexOf(c.rows[c.rows.length-1])+1,0,row);return}}
+ for(let i=g.indexOf(s)+1;i<g.length;i++){const c=claim.get(g[i]);if(c&&c.rows.length){tv.splice(Math.min(...c.rows.map(r=>tv.indexOf(r))),0,row);return}}
+ tv.push(row)}
+// 7th column: the tab the screen shows the station in
+const setType=(row,t)=>{while(row.length<6)row.push('');row[6]=t||''}
 const drop=row=>{const i=tv.indexOf(row);if(i>=0)tv.splice(i,1)};
 // carry the ticks and changed links over to the screen list
 function tvApply(){const all=list();
@@ -104,7 +108,8 @@ function tvApply(){const all=list();
   const now=links(s).filter(Boolean);
   if(!c.rows.length){const n=((s.names&&s.names.ar)||s.name).replace(/[\t\r\n]/g,' ').trim(),u=now[0];
    if(bytes(n)>80||bytes(u)>160){open=s;render();throw new Error('الاسم أو الرابط أطول مما تقبله الشاشة')}
-   const row=[n,u,'0',/^(quran_live|reciter)$/.test(s.type)?'icon:quran':'',(s.names&&s.names.en)||'',(s.names&&s.names.nl)||''];tvPlace(s,row);c.rows.push(row);continue}
+   const row=[n,u,'0',/^(quran_live|reciter)$/.test(s.type)?'icon:quran':'',(s.names&&s.names.en)||'',(s.names&&s.names.nl)||''];setType(row,s.type);tvPlace(s,row);c.rows.push(row);c.type=s.type;continue}
+  if(c.type!==undefined&&c.type!==s.type){c.rows.forEach(r=>setType(r,s.type));c.type=s.type}
   for(const row of [...c.rows]){if(now.some(u=>key(u)===key(row[1])))continue;
    const i=c.orig.findIndex(u=>key(u)===key(row[1]));if(i<0)continue;
    const u=now[i]||now[0];
@@ -112,7 +117,7 @@ function tvApply(){const all=list();
  }}
 function tvTick(s){if(!tv)return el('div',{className:'m'},'تعذر تحميل ملف الشاشة');
  const c=claim.get(s),box=el('input',{type:'checkbox',checked:!!(c&&c.want)});box.style.cssText='width:auto;margin:0';
- box.onchange=()=>{const v=claim.get(s)||{rows:[],orig:links(s).filter(Boolean)};v.want=box.checked;claim.set(s,v);touch();render()};
+ box.onchange=()=>{const v=claim.get(s)||{rows:[],orig:links(s).filter(Boolean),type:s.type};v.want=box.checked;claim.set(s,v);touch();render()};
  const l=el('label',{className:'r'},box,el('b',{},'📺 أضف أيضاً إلى الشاشة'));
  return el('div',{},l,el('div',{className:'m'},c&&c.rows.length?(c.want?'على الشاشة باسم: '+c.rows.map(r=>r[0]).join('، '):'ستُحذف من الشاشة عند الحفظ'):c&&c.want?'ستُضاف إلى الشاشة عند الحفظ':'غير موجودة على الشاشة'))}
 function render(){const q=$('q').value.trim().toLowerCase();
