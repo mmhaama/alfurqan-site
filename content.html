@@ -15,7 +15,7 @@ h1,a{color:#2bff95}.m{color:#9fd3bc}.c{background:rgba(9,30,22,.82);border-color
 button{background:rgba(9,32,23,.85);border-color:#2bff95;color:#e8fff5}.on,#save{background:#2bff95;color:#05140e}.del{border-color:#ff8a75;color:#ffb3a5}
 </style></head><body>
 <a href="stations.html">← الواجهة الرئيسية</a> · <a href="admin.html">لوحة الإدارة</a><h1>🎛️ إدارة المحتوى</h1><div class="m" id="st">جارٍ التحميل…</div>
-<div class="c" id="stats"><b style="color:#f0b02c">إحصاءات التطبيق</b><div class="t" id="nums"></div><div class="m" style="margin-top:10px">المتواجدون الآن حسب الدولة</div><div id="lands"></div><div class="m" id="snote">جارٍ تحميل الأرقام…</div></div><div class="t" id="tabs"></div><div class="m" id="hint"></div><button id="add" disabled>＋</button><datalist id="countries"></datalist><div id="list"></div><button id="save" disabled>💾 حفظ ونشر</button>
+<div class="t" id="tabs"></div><div class="m" id="hint"></div><button id="add" disabled>＋</button><datalist id="countries"></datalist><div id="list"></div><button id="save" disabled>💾 حفظ ونشر</button>
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbz0SWv9GEW0fZg3ZYK_D5MAnx4cjc0Y8_Wfx_EydxjNKcKvpnCTUqCKw-IbWif-uOg/exec';
 let data,sha,dirty=false,open=null,tab=['adhan','backgrounds','reciters','sounds'].includes(location.hash.slice(1))?location.hash.slice(1):'adhan',audio=new Audio(),playing=null;
@@ -104,18 +104,4 @@ onbeforeunload=e=>{if(dirty)e.preventDefault()};
  data={adhan:d.adhan||[],backgrounds:d.backgrounds||[],reciters:d.reciters||[],sounds:Object.fromEntries(Object.keys(V).map(k=>[k,(d.sounds&&d.sounds[k])||[]]))};sha=r.sha;$('add').disabled=false;render();status('جاهز')}
 catch(e){status('تعذر التحميل ('+e.message+'). سجّل الدخول من لوحة الإدارة بحساب المدير.')}})();
 fetch('https://raw.githubusercontent.com/mmhaama/atheer-stations/main/stations-app.json').then(r=>r.json()).then(s=>{const l=Array.isArray(s)?s:s.stations;$('countries').append(...[...new Map(l.filter(x=>x.country).map(x=>[x.country,x.country_ar])).entries()].map(([c,a])=>el('option',{value:c},a||c)))}).catch(()=>{});
-</script>
-<script>
-// أعداد استعمال التطبيق: لا تحوي الخدمة إلا معرّفاً عشوائياً ورمز الدولة ووقت آخر إشارة
-(()=>{const URL_='https://script.google.com/macros/s/AKfycbzS9Oqq1eoWBEu3Ll0iDBdg0cBH1b9RMGJ1R8qS2oe_XFcOXfy5xZsk_8rxzXfJ1ggg/exec';
-const region=new Intl.DisplayNames(["ar"],{type:"region"});
-const node=(css,text)=>{const e=document.createElement("div");e.style.cssText=css;if(text!==undefined)e.textContent=text;return e};
-async function load(){try{const r=await(await fetch(URL_)).json();if(!r.ok)throw 0;
- document.getElementById("nums").replaceChildren(...[[r.online,"يستعملون الآن"],[r.today,"مستخدمو اليوم"],[r.total,"أجهزة مسجّلة"]].map(([n,l])=>{const b=node("flex:1;text-align:center;border:1px solid #1d6b4a;border-radius:10px;padding:8px 2px");b.append(node("font-size:28px;font-weight:700;color:#2bff95",n),node("font-size:11px;color:#9fd3bc",l));return b}));
- const list=Object.entries(r.countries).sort((a,b)=>b[1]-a[1]),max=list.length?list[0][1]:1;
- document.getElementById("lands").replaceChildren(...list.map(([c,n])=>{let name="غير معروفة";try{if(c!=="ZZ")name=region.of(c)}catch(e){}
-  const row=node("display:flex;gap:8px;align-items:center;margin-top:7px;font-size:14px"),bar=node("flex:1;height:8px;background:#050d0a;border-radius:4px;overflow:hidden");bar.append(node("height:8px;background:#2bff95;width:"+(n/max*100)+"%"));row.append(node("width:90px",name),bar,node("width:28px;text-align:left",n));return row}));
- document.getElementById("snote").textContent=(list.length?"":"لا أحد الآن. ")+"تعدّ الأجهزة من النسخة الجديدة فقط، وتتحدث كل دقيقة."}
- catch(e){document.getElementById("snote").textContent="تعذر تحميل الأرقام"}}
-load();setInterval(()=>{if(!document.hidden)load()},60000)})();
 </script></body></html>

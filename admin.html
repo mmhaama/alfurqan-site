@@ -53,7 +53,16 @@
   #gbtn{min-height:44px;margin-top:8px}
   .msg.err{color:var(--bad)}
   .atheer h2{margin:0;color:var(--green);font-size:1.25rem}
-  .atheer .at-sub{border-bottom:1px solid var(--line);padding-bottom:10px}
+  .atheer summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}
+  .atheer summary::-webkit-details-marker{display:none}
+  .at-arrow{color:var(--green);transition:transform .2s}.atheer details[open] .at-arrow{transform:rotate(180deg)}
+  .atheer details[open] summary{border-bottom:1px solid var(--line);padding-bottom:10px}
+  .at-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .at-nums div{background:#f3f7f4;border:1px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;font-size:.75rem;color:var(--muted)}
+  .at-nums b{display:block;font:700 1.6rem "Inter",sans-serif;color:var(--green)}
+  .at-land{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:.9rem}
+  .at-land span{width:90px}.at-land i{flex:1;height:8px;background:#eee;border-radius:9px;overflow:hidden}
+  .at-land u{display:block;height:100%;background:#2bb673}.at-land em{width:30px;font-style:normal;text-align:left}
   .atheer h3{margin:12px 0 8px;color:#9a7420;font-size:1rem}
   .at-go{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
   .at-go a{background:var(--green);color:#fff;border-radius:14px;padding:14px 10px;text-align:center;text-decoration:none}
@@ -87,8 +96,8 @@
 
   <section id="app" class="hidden">
     <div class="card atheer" style="margin-bottom:12px">
-      <h2>📻 تطبيق أثير القرآن</h2>
-      <div class="muted at-sub">الإذاعات والأذان والخلفيات</div>
+      <details id="atheer">
+      <summary><div><h2>📻 راديو و تطبيق أثير القرآن</h2><div class="muted">الإذاعات والأذان والخلفيات</div></div><span class="at-arrow">▼</span></summary>
       <h3>الإدارة</h3>
       <div class="at-go">
         <a href="stations.html"><b>✏️ تعديل الإذاعات</b><span>إضافة وحذف وترتيب</span></a>
@@ -103,6 +112,12 @@
         <div><b>النسخة الاحتياطية</b><span class="muted">على موقع الأكاديمية</span><code dir="ltr">alfurqanacademie.nl / radio.json</code></div>
         <a class="pill" href="/radio.json" target="_blank" rel="noopener">فتح</a>
       </div>
+      <h3>إحصاءات التطبيق</h3>
+      <div class="at-nums" id="atNums"></div>
+      <div class="muted" style="margin-top:10px">المتواجدون الآن حسب الدولة</div>
+      <div id="atLands"></div>
+      <div class="muted" id="atNote">جارٍ تحميل الأرقام…</div>
+      </details>
     </div>
     <div class="tiles" id="tiles"></div>
     <div class="tools">
@@ -240,6 +255,31 @@ function onCredential(r){ token=r.credential; load(); }
     google.accounts.id.initialize({client_id:CLIENT_ID,callback:onCredential});
     google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',shape:'pill',text:'signin_with'});
   })();
+})();
+</script>
+<script>
+// أعداد استعمال التطبيق: لا تحوي الخدمة إلا معرّفاً عشوائياً ورمز الدولة ووقت آخر إشارة
+(function(){
+  var SERVICE='https://script.google.com/macros/s/AKfycbzS9Oqq1eoWBEu3Ll0iDBdg0cBH1b9RMGJ1R8qS2oe_XFcOXfy5xZsk_8rxzXfJ1ggg/exec';
+  var box=document.getElementById('atheer'), region=new Intl.DisplayNames(['ar'],{type:'region'});
+  function el(tag,text,cls){var e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(cls)e.className=cls; return e}
+  function load(){
+    if(!box.open||document.hidden)return;
+    fetch(SERVICE).then(function(r){return r.json()}).then(function(r){
+      if(!r.ok)throw 0;
+      document.getElementById('atNums').replaceChildren.apply(document.getElementById('atNums'),
+        [[r.online,'يستعملون الآن'],[r.today,'مستخدمو اليوم'],[r.total,'أجهزة مسجّلة']].map(function(x){
+          var d=el('div'); d.append(el('b',x[0]),x[1]); return d}));
+      var list=Object.entries(r.countries).sort(function(a,b){return b[1]-a[1]}), max=list.length?list[0][1]:1;
+      var lands=document.getElementById('atLands');
+      lands.replaceChildren.apply(lands,list.map(function(x){
+        var name='غير معروفة'; try{ if(x[0]!=='ZZ')name=region.of(x[0]) }catch(e){}
+        var row=el('div',undefined,'at-land'), bar=el('i'), fill=el('u'); fill.style.width=(x[1]/max*100)+'%'; bar.append(fill);
+        row.append(el('span',name),bar,el('em',x[1])); return row}));
+      document.getElementById('atNote').textContent=(list.length?'':'لا أحد الآن. ')+'تعدّ الأجهزة من النسخة الجديدة فقط، وتتحدث كل دقيقة.';
+    }).catch(function(){document.getElementById('atNote').textContent='تعذر تحميل الأرقام'});
+  }
+  box.addEventListener('toggle',load); setInterval(load,60000);
 })();
 </script>
 </body>
