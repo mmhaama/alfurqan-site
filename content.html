@@ -8,12 +8,17 @@ button{border:1px solid #0f4d3c;color:#0f4d3c;background:#fff;border-radius:999p
 .t{display:flex;gap:6px;margin-top:10px}.t button{flex:1}#add[hidden]{display:none}#add{display:block;width:100%;margin-top:10px;padding:10px;font-weight:bold}
 .row{display:flex;gap:8px;align-items:center}.row>div{flex:1;min-width:0;overflow-wrap:anywhere}.row>.arr{flex:none;display:flex;flex-direction:column;gap:3px}.arr button{padding:2px 9px;font-size:11px}.row img{width:56px;height:56px;object-fit:cover;border-radius:10px}
 #save{position:fixed;bottom:12px;left:16px;right:16px;max-width:608px;margin:auto;background:#0f4d3c;color:#fff;padding:13px;font-size:16px}#save:disabled{opacity:.5}
+
+/* the app's dark look */
+body{background:#04110d;color:#e8fff5}body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(5,25,22,.6),rgba(3,12,9,.9)),url(Muhamed_Ali_Mosque.jpg) center/cover}
+h1,a{color:#2bff95}.m{color:#9fd3bc}.c{background:rgba(9,30,22,.82);border-color:#1d6b4a}input,select{background:#050d0a;border-color:#1d6b4a;color:#e8fff5}
+button{background:rgba(9,32,23,.85);border-color:#2bff95;color:#e8fff5}.on,#save{background:#2bff95;color:#05140e}.del{border-color:#ff8a75;color:#ffb3a5}
 </style></head><body>
-<a href="admin.html">← لوحة الإدارة</a><h1>🎛️ إدارة المحتوى</h1><div class="m" id="st">جارٍ التحميل…</div>
+<a href="stations.html">← الواجهة الرئيسية</a> · <a href="admin.html">لوحة الإدارة</a><h1>🎛️ إدارة المحتوى</h1><div class="m" id="st">جارٍ التحميل…</div>
 <div class="t" id="tabs"></div><div class="m" id="hint"></div><button id="add" disabled>＋</button><datalist id="countries"></datalist><div id="list"></div><button id="save" disabled>💾 حفظ ونشر</button>
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbz0SWv9GEW0fZg3ZYK_D5MAnx4cjc0Y8_Wfx_EydxjNKcKvpnCTUqCKw-IbWif-uOg/exec';
-let data,sha,dirty=false,open=null,tab='adhan',audio=new Audio(),playing=null;
+let data,sha,dirty=false,open=null,tab=['adhan','backgrounds','reciters','sounds'].includes(location.hash.slice(1))?location.hash.slice(1):'adhan',audio=new Audio(),playing=null;
 const $=id=>document.getElementById(id);
 const api=p=>fetch(API_URL,{method:'POST',body:JSON.stringify({file:'content',...p,session:localStorage.getItem('sess')})}).then(r=>r.json()).then(d=>{if(d.session)localStorage.setItem('sess',d.session);return d});
 function el(t,props,...kids){const e=Object.assign(document.createElement(t),props);e.append(...kids);return e}
