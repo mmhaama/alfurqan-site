@@ -1,0 +1,99 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>إذاعات شاشة راديو أثير</title><style>
+body{margin:0 auto;max-width:640px;background:#faf7ef;color:#1d2b26;font-family:system-ui,sans-serif;padding:16px 16px 90px}
+h1{color:#0f4d3c;font-size:22px;margin:0}.m{color:#6b746f;font-size:13px}a{color:#0f4d3c}
+.c{background:#fff;border:1px solid #e6e0d0;border-radius:16px;padding:12px;margin-top:12px}
+input{width:100%;box-sizing:border-box;border:1px solid #d9d3c2;border-radius:999px;padding:9px 14px;font:inherit;background:#fff}
+.r{display:flex;gap:6px;align-items:center;margin-top:8px}
+button{border:1px solid #0f4d3c;color:#0f4d3c;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+.del{border-color:#b4432f;color:#b4432f}.h{cursor:pointer}
+#save{position:fixed;bottom:12px;left:16px;right:16px;max-width:608px;margin:auto;background:#0f4d3c;color:#fff;padding:13px;font-size:16px}
+#save:disabled{opacity:.5}.t{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.on{background:#0f4d3c;color:#fff}select{width:100%;border:1px solid #d9d3c2;border-radius:999px;padding:9px 14px;font:inherit;background:#fff}.row{display:flex;gap:10px;align-items:center}.row>.h{flex:1}.arr{display:flex;flex-direction:column;gap:4px}#chk{display:block;width:100%;margin-top:10px;border-width:2px;padding:10px;font-size:15px;font-weight:bold}.bar{height:8px;border-radius:9px;background:#e6e0d0;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:#0f4d3c}.it{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #eee;padding:8px 0}.it div:last-child{display:flex;gap:4px}summary{cursor:pointer;font-weight:bold;color:#666;margin-top:6px}.badge{font-size:11px;border-radius:999px;padding:2px 8px;background:#eef3ee;color:#0f4d3c;margin-inline-start:6px}.own{background:#fdf0d5;color:#7a5200}.h{min-width:0;overflow-wrap:anywhere}select,input{min-width:0;max-width:100%}.it>div:first-child{min-width:0;overflow-wrap:anywhere}</style></head><body>
+<a href="stations.html">← إذاعات التطبيق</a> · <a href="admin.html">لوحة الإدارة</a><h1>📺 إذاعات شاشة راديو أثير</h1><div class="m" id="st">جارٍ التحميل…</div>
+<div class="m">ما تغيّره هنا يخص الشاشة وحدها ولا يمس التطبيق. بعد الحفظ انتظر 5 دقائق ثم اضغط في الشاشة + ثم «تحديث الروابط».</div>
+<div class="r"><input id="q" placeholder="🔍 ابحث بالاسم أو الرابط"><button id="add" disabled>＋ إضافة</button></div>
+<button id="chk" disabled>🔍 فحص كل الروابط</button><div id="rep"></div><div class="t" id="tabs"></div><div id="list"></div><button id="save" disabled>💾 حفظ ملف الشاشة</button>
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbz0SWv9GEW0fZg3ZYK_D5MAnx4cjc0Y8_Wfx_EydxjNKcKvpnCTUqCKw-IbWif-uOg/exec';
+const $=id=>document.getElementById(id);
+const api=p=>fetch(API_URL,{method:'POST',body:JSON.stringify({...p,session:localStorage.getItem('sess')})}).then(r=>r.json()).then(d=>{if(d.session)localStorage.setItem('sess',d.session);return d});
+function el(t,props,...kids){const e=Object.assign(document.createElement(t),props);e.append(...kids);return e}
+function status(t){$('st').textContent=t}
+const checked=new Map();let run=null;
+const verifiable=u=>u.startsWith('https://')&&!/\.m3u8/i.test(u);
+function probe(u){return new Promise(done=>{const a=new Audio();let end=false;
+ const fin=ok=>{if(end)return;end=true;clearTimeout(t);a.onloadedmetadata=a.onerror=null;a.removeAttribute('src');a.load();done(ok)};
+ const t=setTimeout(()=>fin(false),15000);a.onloadedmetadata=()=>fin(true);a.onerror=()=>fin(false);a.preload='metadata';a.src=u})}
+let rows,sha,saved='',open=null,filter='',audio=new Audio(),appIds=new Set(),appNames=new Set(),appLinks=new Set();
+const TABS=[['','تلقائي (حسب الاسم)'],['quran_live','قرآن: إذاعات'],['reciter','قرآن: قراء'],['translation','قرآن: ترجمات'],['islamic','إسلامية'],['lesson','دروس (تبويب إسلامية)'],['tv','أخرى (قنوات)']];
+const loose=u=>(u||'').trim().replace(/[\/;]+$/,'').replace(/^https?:\/\//i,''),nkey=n=>(n||'').trim().toLowerCase(),bytes=t=>new TextEncoder().encode(t).length;
+const join=()=>rows.map(r=>r.c.join('\t')).join('\n')+'\n';
+const parse=t=>t.split('\n').map(l=>l.replace(/\r$/,'')).filter(Boolean).map(l=>({c:l.split('\t')}));
+const shared=r=>appNames.has(nkey(r.c[0]))||appLinks.has(loose(r.c[1]));
+const get=(r,i)=>r.c[i]||'';
+const set=(r,i,v)=>{while(r.c.length<=i)r.c.push('');r.c[i]=v.replace(/[\t\r\n]/g,' ');touch()};
+const dirty=()=>rows&&join()!==saved;
+const removed=()=>{const now=new Set(rows.map(r=>nkey(r.c[0])));return parse(saved).filter(r=>!now.has(nkey(r.c[0]))&&!rows.some(x=>loose(x.c[1])===loose(r.c[1]))).length};
+function touch(){$('save').disabled=!dirty();counts()}
+function counts(){const d=removed();status(rows.length+' إذاعة'+(dirty()?' · تعديلات غير محفوظة':'')+(d?' · محذوفة: '+d:''))}
+function player(url){const b=el('button',{title:'تجربة'},'▶');b.onclick=()=>{const u=url();if(!audio.paused&&audio.dataset.u===u){audio.pause();b.textContent='▶';return}
+ audio.pause();audio=new Audio(u);audio.dataset.u=u;b.textContent='…';audio.onplaying=()=>b.textContent='⏹';audio.onerror=()=>b.textContent='✖';audio.play().catch(()=>b.textContent='✖')};return b}
+function remove(r){if(!confirm('حذف «'+r.c[0]+'» من الشاشة؟'))return;rows.splice(rows.indexOf(r),1);if(open===r)open=null;touch();render()}
+function input(r,label,i,ltr){const e=el('input',{value:get(r,i),dir:ltr?'ltr':'rtl'});e.oninput=()=>set(r,i,i===1?e.value.trim():e.value);if(i===1)e.onchange=report;return el('div',{},el('div',{className:'m'},label),e)}
+function card(r){const mine=!shared(r),tag=el('span',{className:'badge'+(mine?' own':'')},mine?'خاصة بالشاشة':'مشتركة مع التطبيق');
+ const head=el('div',{className:'h'},el('b',{},get(r,0)||'إذاعة جديدة'),tag,el('div',{className:'m',dir:'ltr'},get(r,1).slice(0,48)));
+ head.onclick=()=>{open=open===r?null:r;render()};
+ const x=el('button',{className:'del',title:'حذف'},'✕');x.onclick=()=>remove(r);
+ const c=el('div',{className:'c',id:open===r?'cur':''},el('div',{className:'row'},head,player(()=>get(r,1)),x));if(open!==r)return c;
+ const sel=el('select',{},...TABS.map(([k,t])=>el('option',{value:k},t)));sel.value=get(r,6);sel.onchange=()=>set(r,6,sel.value);
+ c.append(input(r,'الاسم (عربي)',0),input(r,'الرابط',1,true),el('div',{className:'m'},'التبويب في الشاشة'),sel,input(r,'Nederlands',5,true),input(r,'English',4,true),input(r,'الشعار (رابط صورة أو icon:quran)',3,true),input(r,'مستوى الصوت (0 = عادي)',2,true));
+ if(r.isNew){const pos=el('select',{},el('option',{value:-1},'آخر القائمة'),...rows.map((o,i)=>o===r?'':el('option',{value:i},'بعد: '+o.c[0])).filter(Boolean));
+  const at=rows.indexOf(r);pos.value=at===rows.length-1?-1:at-1;
+  pos.onchange=()=>{const after=pos.value<0?null:rows[+pos.value];rows.splice(rows.indexOf(r),1);rows.splice(after?rows.indexOf(after)+1:rows.length,0,r);touch();render()};
+  c.append(el('div',{className:'m'},'موضعها في الشاشة'),pos)}
+ return c}
+async function check(some){if(run)return;
+ const urls=[...new Set(some.map(r=>get(r,1)).filter(Boolean))];urls.forEach(u=>checked.delete(u));
+ const todo=urls.filter(verifiable);urls.filter(u=>!verifiable(u)).forEach(u=>checked.set(u,'skip'));
+ run={done:0,total:todo.length};$('chk').disabled=true;report();
+ await Promise.all(Array.from({length:6},async()=>{while(todo.length){const u=todo.shift();let ok=await probe(u);if(!ok)ok=await probe(u);checked.set(u,ok?'ok':'bad');run.done++;report()}}));
+ run=null;$('chk').disabled=false;report()}
+function item(r,note){const e=el('button',{},'تعديل'),a=el('button',{title:'إعادة الفحص'},'↻'),x=el('button',{className:'del',title:'حذف'},'✕');
+ e.onclick=()=>{open=r;filter='';$('q').value='';render();$('cur').scrollIntoView({block:'start'})};a.onclick=()=>check([r]);x.onclick=()=>remove(r);a.disabled=!!run;
+ return el('div',{className:'it'},el('div',{},el('b',{},r.c[0]),el('div',{className:'m'},note)),el('div',{},a,e,x))}
+function report(){if(!rows||(!run&&!checked.size))return;
+ const was=$('rep').querySelector('details'),shown=was&&was.open,by=v=>rows.filter(r=>checked.get(get(r,1))===v),box=el('div',{className:'c'});
+ const bar=el('i',{});bar.style.width=(run?100*run.done/(run.total||1):100)+'%';
+ box.append(el('b',{},run?'جارٍ الفحص: '+run.done+' من '+run.total:'اكتمل الفحص'),el('div',{className:'bar'},bar),
+  el('div',{},'✅ تعمل '+by('ok').length+'   ❌ معطلة '+by('bad').length+'   ⚠️ تحتاج تحققاً '+by('skip').length));
+ if(!run){const dead=by('bad'),un=by('skip'),edited=rows.filter(r=>get(r,1)&&!checked.has(get(r,1)));
+  if(dead.length){const h=el('div',{},el('b',{},'متوقفة ('+dead.length+')'));h.style.cssText='margin-top:10px;color:#b3261e';box.append(h,...dead.map(r=>item(r,'الرابط لا يستجيب')))}
+  else box.append(el('div',{},'لا توجد روابط معطلة بين ما أمكن فحصه.'));
+  if(edited.length)box.append(...edited.map(r=>item(r,'✏️ عُدّلت، اضغط ↻ لفحصها')));
+  if(un.length)box.append(el('details',{open:!!shown},el('summary',{},'تحتاج تحققاً ('+un.length+')'),el('div',{className:'m'},'روابط http أو m3u8 لا يستطيع المتصفح فحصها'),...un.map(r=>item(r,'رابط http أو m3u8'))))}
+ $('rep').replaceChildren(box)}
+function render(){const q=$('q').value.trim().toLowerCase();
+ $('tabs').replaceChildren(...[['','الكل',rows.length],['own','خاصة بالشاشة',rows.filter(r=>!shared(r)).length],['app','مشتركة مع التطبيق',rows.filter(shared).length]].map(([k,t,n])=>{const b=el('button',{className:k===filter?'on':''},t+' '+n);b.onclick=()=>{filter=k;open=null;render()};return b}));
+ $('list').replaceChildren(...rows.filter(r=>r===open||(!filter||(filter==='app')===shared(r))&&(!q||r.c.join(' ').toLowerCase().includes(q))).map(card));
+ touch();report()}
+$('q').oninput=render;
+$('chk').onclick=()=>check(rows);
+$('add').onclick=()=>{const r={c:['','','0','','','','quran_live',''],isNew:true};rows.push(r);open=r;filter='';$('q').value='';render();$('cur').scrollIntoView({block:'start'})};
+function problem(){const names=new Set();for(const r of rows){const n=get(r,0).trim(),u=get(r,1);
+  if(!n||!/^https?:\/\/./.test(u))return[r,'أكمل الاسم والرابط (يبدأ بـ http)'];
+  if(bytes(n)>80||bytes(u)>160||u.length<8||get(r,2).length>4)return[r,'الاسم أو الرابط أو مستوى الصوت أطول مما تقبله الشاشة'];
+  if(names.has(nkey(n)))return[r,'يوجد اسم مكرر: '+n];names.add(nkey(n))}
+ if(rows.length<100)return[null,'لا يمكن أن تقل القائمة عن 100 إذاعة'];
+ if(removed()>20)return[null,'الشاشة ترفض حذف أكثر من 20 إذاعة في تحديث واحد. أعد تحميل الصفحة واحذف على دفعات، وحدّث الشاشة بين كل دفعة وأخرى.']}
+$('save').onclick=async()=>{
+ const p=problem();if(p){if(p[0]){open=p[0];filter='';$('q').value='';render()}return alert(p[1])}
+ $('save').disabled=true;status('جارٍ الحفظ…');
+ try{const text=join(),t=await api({action:'stationsSave',file:'screen',sha,content:text});if(!t.ok)throw new Error(t.error);
+  sha=t.sha;saved=text;rows.forEach(r=>delete r.isNew);render();status('✅ تم الحفظ على GitHub')}
+ catch(e){$('save').disabled=false;status('تعذر الحفظ: '+e.message+' (أعد تحميل الصفحة إن كان الملف قد تغيّر)')}};
+onbeforeunload=e=>{if(dirty())e.preventDefault()};
+(async()=>{try{const t=await api({action:'stationsGet',file:'screen'});if(!t.ok)throw new Error(t.error);
+ if(t.content[0]==='[')throw new Error('الخادم لم يرجع ملف الشاشة');
+ const a=await api({action:'stationsGet'});if(a.ok){const d=JSON.parse(a.content);for(const s of Array.isArray(d)?d:d.stations){appIds.add(String(s.id));if(s.names&&s.names.ar)appNames.add(nkey(s.names.ar));if(s.stream_url)appLinks.add(loose(s.stream_url))}}
+ rows=parse(t.content);saved=join();sha=t.sha;$('add').disabled=$('chk').disabled=false;render()}
+catch(e){status('تعذر التحميل ('+e.message+'). سجّل الدخول من لوحة الإدارة بحساب المدير.')}})();
+</script></body></html>
