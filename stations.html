@@ -1,17 +1,37 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>إدارة إذاعات أثير القرآن</title><style>
-body{margin:0 auto;max-width:640px;background:#faf7ef;color:#1d2b26;font-family:system-ui,sans-serif;padding:16px 16px 90px}
-h1{color:#0f4d3c;font-size:22px;margin:0}.m{color:#6b746f;font-size:13px}a{color:#0f4d3c}
-.c{background:#fff;border:1px solid #e6e0d0;border-radius:16px;padding:12px;margin-top:12px}
-input{width:100%;box-sizing:border-box;border:1px solid #d9d3c2;border-radius:999px;padding:9px 14px;font:inherit;background:#fff}
-.r{display:flex;gap:6px;align-items:center;margin-top:8px}
-button{border:1px solid #0f4d3c;color:#0f4d3c;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
-.del{border-color:#b4432f;color:#b4432f}.h{cursor:pointer}
-#save{position:fixed;bottom:12px;left:16px;right:16px;max-width:608px;margin:auto;background:#0f4d3c;color:#fff;padding:13px;font-size:16px}
-#save:disabled{opacity:.5}.t{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.on{background:#0f4d3c;color:#fff}select{width:100%;border:1px solid #d9d3c2;border-radius:999px;padding:9px 14px;font:inherit;background:#fff}.row{display:flex;gap:10px;align-items:center}.row>.h{flex:1}.arr{display:flex;flex-direction:column;gap:4px}#chk{display:block;width:100%;margin-top:10px;border-width:2px;padding:10px;font-size:15px;font-weight:bold}.bar{height:8px;border-radius:9px;background:#e6e0d0;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:#0f4d3c}.it{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #eee;padding:8px 0}.it div:last-child{display:flex;gap:4px}summary{cursor:pointer;font-weight:bold;color:#666;margin-top:6px}</style></head><body>
-<a href="admin.html">← لوحة الإدارة</a><h1>📻 إدارة إذاعات أثير القرآن</h1><div class="m" id="st">جارٍ التحميل…</div>
-<a href="screen-stations.html" style="display:block;text-align:center;margin-top:10px;border:1px solid #0f4d3c;border-radius:999px;padding:10px;text-decoration:none;font-weight:bold">📺 تعديل إذاعات شاشة راديو أثير بشكل مستقل</a>
-<div class="r"><input id="q" placeholder="🔍 ابحث عن إذاعة"><button id="add">＋ إضافة</button></div>
-<button id="chk" disabled>🔍 فحص كل الروابط</button><div id="rep"></div><div class="t" id="tabs"></div><div id="list"></div><button id="save" disabled>💾 حفظ على GitHub</button>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#04110d"><title>إدارة إذاعات أثير القرآن</title><style>
+*{box-sizing:border-box}html{background:#04110d}
+body{margin:0 auto;max-width:480px;min-height:100vh;color:#e8fff5;font-family:system-ui,sans-serif;padding:12px 12px 96px}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(5,25,22,.45),rgba(3,12,9,.86)),url(Muhamed_Ali_Mosque.jpg) center/cover}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:1.5px solid #2bff95;border-radius:14px;background:rgba(9,32,23,.8);padding:8px 10px;font-weight:bold;font-size:13px}
+button:disabled{opacity:.4;cursor:default}button.on{background:#2bff95;color:#05140e}
+.m{color:#9fd3bc;font-size:12px}a{color:#2bff95}
+header{display:flex;align-items:center;gap:10px}header h1{flex:1;margin:0;color:#2bff95;font-size:30px;font-family:"Aref Ruqaa","Amiri",serif;text-align:center}
+#burger{width:54px;height:54px;border-radius:50%;font-size:24px}
+#player{margin-top:10px;border:1.5px solid rgba(43,255,149,.3);border-radius:28px;padding:10px}
+.lcd{background:linear-gradient(#d3e8c3,#a7d09e);color:#10301f;border:4px solid #1d5b43;border-radius:20px;padding:10px 14px}
+.lcd .l1,.lcd .l2{display:flex;justify-content:space-between;align-items:center}.lcd .l1{font-size:12px}.num{font-size:46px;font-weight:bold;direction:ltr}.num small{font-size:15px;font-weight:normal;opacity:.7}
+.nm{background:rgba(16,48,31,.1);border-radius:10px;padding:7px 10px;font-weight:bold;min-height:36px}
+.pre{display:flex;gap:4px;margin-top:8px;direction:ltr}.pre button{flex:1;padding:4px 0;color:#10301f;background:none;border-color:rgba(16,48,31,.45);border-radius:8px}.pre button.on{background:#10301f;color:#d3e8c3}
+.wheel{display:flex;align-items:center;justify-content:space-between;direction:ltr;margin-top:8px}.wheel>button{width:58px;height:58px;font-size:22px;color:#2bff95;border-color:rgba(43,255,149,.25)}
+.dial{position:relative;width:200px;height:200px;touch-action:none}.dial svg{width:100%;height:100%}.dial button{position:absolute;inset:32px;border-radius:50%;border:0;background:#123426;box-shadow:0 6px 16px #0008;font-size:34px;color:#2bff95;line-height:1.1}.dial button b{display:block;font-size:22px;color:#e8fff5}
+.main,.sub{display:flex;gap:6px;margin-top:10px}.main button{flex:1;min-height:66px;font-size:18px;border-radius:18px}.sub button{flex:1}.sub .plus{flex:none;width:46px;font-size:18px}
+.sub button.on{background:linear-gradient(#d3e8c3,#a7d09e);color:#10301f}
+.bar{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:10px}.bar button{min-width:48px}
+input,select{width:100%;border:1px solid #1d6b4a;border-radius:999px;padding:9px 14px;background:#050d0a}
+#q{margin-top:8px}[hidden]{display:none!important}
+.c{background:rgba(9,30,22,.72);border:1px solid #2bff95;border-radius:16px;padding:10px 12px;margin-top:10px}.c.now{border-width:2.5px}
+.c>b{color:#2bff95}.adm{display:flex;gap:5px;margin-top:8px}.adm button{flex:1}.adm button.w{flex:2}.del{border-color:#ff8a75;color:#ffb3a5}
+.prog{height:8px;border-radius:9px;background:#1d3b2e;margin:6px 0;overflow:hidden}.prog i{display:block;height:100%;background:#2bff95}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #1d4535;padding:8px 0}.it div:last-child{display:flex;gap:4px}summary{cursor:pointer;font-weight:bold;margin-top:6px}
+#save{position:fixed;bottom:12px;left:12px;right:12px;max-width:456px;margin:auto;background:#2bff95;color:#05140e;border-radius:999px;padding:13px;font-size:16px}#save:disabled{background:#1f6b49;opacity:.9;color:#cfe}
+.shade{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:#0f2620;border:1.5px solid #2bff95;border-radius:22px 22px 0 0;padding:14px}.sheet h3{margin:0 0 6px;color:#2bff95;text-align:center}
+.r{display:flex;gap:6px;align-items:center;margin-top:8px}.sheet .m{margin-top:8px}.sheet>.adm button{padding:11px}
+.menu button,.menu a{display:block;width:100%;text-align:start;margin-top:8px;padding:12px 14px;border:1px solid rgba(43,255,149,.5);border-radius:14px;color:#e8fff5;text-decoration:none;font-weight:bold;font-size:14px;background:rgba(9,32,23,.8)}
+</style></head><body>
+<header><svg width="58" height="48" viewBox="92 100 328 320" fill="none" stroke="#2bff95" stroke-width="11" stroke-linecap="round"><path d="M196 196L318 128"/><circle cx="320" cy="126" r="11" fill="#2bff95"/><rect x="112" y="196" width="288" height="200" rx="32" fill="#0d1b2a" fill-opacity=".55"/><circle cx="196" cy="296" r="68" stroke-width="7"/><circle cx="340" cy="258" r="20" stroke-width="7"/><circle cx="340" cy="334" r="20" stroke-width="7"/><text x="196" y="325" text-anchor="middle" font-size="84" fill="#2bff95" stroke="none">أ</text></svg><h1>أثير القرآن</h1><button id="burger" aria-label="أدوات الإدارة">☰</button></header>
+<div class="m" id="st" style="text-align:center">جارٍ التحميل…</div><div id="player"></div><div class="main" id="main"></div><div class="sub" id="sub"></div>
+<div class="bar" id="pages"></div><input id="q" placeholder="🔍 ابحث في كل الإذاعات" hidden><div id="rep"></div><div id="list"></div><button id="chk" hidden disabled></button><button id="save" disabled>💾 حفظ ونشر</button><div id="sheet"></div><div id="menu"></div>
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbz0SWv9GEW0fZg3ZYK_D5MAnx4cjc0Y8_Wfx_EydxjNKcKvpnCTUqCKw-IbWif-uOg/exec';
 let data,sha,dirty=false,open=null,audio=new Audio();
@@ -24,33 +44,6 @@ function touch(){dirty=true;$('save').disabled=false}
 function links(s){return [...new Set([s.stream_url,...(s.urls||[])].filter(x=>x!==undefined))]}
 function setLinks(s,a){s.stream_url=a[0]||'';s.urls=a;touch()}
 function field(label,value,ltr,on){const i=el('input',{value:value||'',dir:ltr?'ltr':'rtl'});i.oninput=()=>{on(i.value);touch()};return el('div',{},el('div',{className:'m'},label),i)}
-const TABS=[['quran_live','القرآن مباشر'],['reciter','القراء'],['lesson','دروس'],['islamic','إسلامية'],['translation','ترجمات'],['tv','قنوات']];
-let tab='';
-const same=s=>list().filter(x=>x.type===s.type);
-function moveTo(s,n){const g=same(s),t=g[Math.max(0,Math.min(g.length-1,n))];if(!t||t===s)return;const down=g.indexOf(t)>g.indexOf(s),a=list();a.splice(a.indexOf(s),1);a.splice(a.indexOf(t)+(down?1:0),0,s);touch();render()}
-function card(s){
- const head=el('div',{className:'h'},el('b',{},(tab?(same(s).indexOf(s)+1)+'. ':'')+((s.names&&s.names.ar)||s.name||'إذاعة جديدة')),el('div',{className:'m'},[s.country_ar||s.country,links(s).length+' روابط'].filter(Boolean).join(' · ')));
- head.onclick=()=>{open=open===s?null:s;render()};
- const top=el('div',{className:'row'});
- if(tab){const up=el('button',{},'▲'),dn=el('button',{},'▼');up.onclick=()=>moveTo(s,same(s).indexOf(s)-1);dn.onclick=()=>moveTo(s,same(s).indexOf(s)+1);top.append(el('div',{className:'arr'},up,dn))}
- top.append(head);const c=el('div',{className:'c',id:open===s?'cur':''},top);if(open!==s)return c;
- const sel=el('select',{},...TABS.map(([k,t])=>el('option',{value:k},t)));sel.value=s.type;sel.onchange=()=>{s.type=sel.value;if(tab)tab=sel.value;touch();render()};
- const pos=el('input',{type:'number',min:1,max:same(s).length,value:same(s).indexOf(s)+1});pos.onchange=()=>moveTo(s,(+pos.value||1)-1);
- c.append(el('div',{className:'m'},'التبويب'),sel,el('div',{className:'m'},'الترتيب داخل التبويب (من '+same(s).length+')'),pos);
- s.names=s.names||{};
- c.append(field('الاسم (عربي)',s.names.ar,false,v=>s.names.ar=v),field('Nederlands',s.names.nl,true,v=>s.names.nl=v),field('English',s.names.en||s.name,true,v=>{s.name=v;s.names.en=v}));
- const a=links(s);if(!a.length)a.push('');
- a.forEach((u,n)=>{const i=el('input',{value:u,dir:'ltr'});i.oninput=()=>{a[n]=i.value.trim();setLinks(s,a)};i.onchange=report;
-  const play=el('button',{},'▶ تجربة');play.onclick=()=>{if(!audio.paused&&audio.dataset.u===a[n]){audio.pause();play.textContent='▶ تجربة';return}
-   audio.pause();audio=new Audio(a[n]);audio.dataset.u=a[n];play.textContent='…';
-   audio.onplaying=()=>play.textContent='⏹ يعمل';audio.onerror=()=>play.textContent='✖ لا يعمل';audio.play().catch(()=>play.textContent='✖ لا يعمل')};
-  const r=el('div',{className:'r'},i,play);
-  if(n){const x=el('button',{className:'del'},'✕');x.onclick=()=>{a.splice(n,1);setLinks(s,a);render()};r.append(x)}
-  c.append(el('div',{className:'m'},n?'رابط بديل':'الرابط الأساسي'),r)});
- const more=el('button',{},'＋ رابط بديل');more.onclick=()=>{s.urls=[...a,''];touch();render()};
- c.append(tvTick(s));
- const del=el('button',{className:'del'},'حذف الإذاعة');del.onclick=()=>{if(confirm('حذف «'+((s.names&&s.names.ar)||s.name)+'»؟')){const t=claim.get(s);if(t&&t.rows.length)t.gone=confirm('حذفها من الشاشة أيضاً؟');list().splice(list().indexOf(s),1);open=null;touch();render()}};
- c.append(el('div',{className:'r'},more,el('span',{style:'flex:1'}),del));return c}
 const checked=new Map(),flagged=new Set();let run=null;
 const verifiable=u=>u.startsWith('https://')&&!/\.m3u8/i.test(u);
 function probe(u){return new Promise(done=>{const a=new Audio();let end=false;
@@ -66,14 +59,13 @@ async function check(stations){if(run)return;
  for(const s of list())if(links(s).some(u=>checked.get(u)==='bad'))flagged.add(s);
  report()}
 const title=s=>(s.names&&s.names.ar)||s.name||'إذاعة جديدة';
-function show(s){open=s;tab='';$('q').value='';render();$('cur').scrollIntoView({block:'start'})}
 function item(icon,s,note){const e=el('button',{},'تعديل'),r=el('button',{title:'إعادة فحص هذه الإذاعة'},'↻');e.onclick=()=>show(s);r.onclick=()=>check([s]);r.disabled=!!run;
  return el('div',{className:'it'},el('div',{},el('b',{},icon+' '+title(s)),el('div',{className:'m'},note)),el('div',{},r,e))}
 function report(){if(!run&&!checked.size)return;
  const was=$('rep').querySelector('details'),shown=was&&was.open,all=list(),urls=[...new Set(all.flatMap(s=>links(s).filter(Boolean)))];
  const n=v=>urls.filter(u=>checked.get(u)===v).length,box=el('div',{className:'c'});
  const bar=el('i',{});bar.style.width=(run?100*run.done/(run.total||1):100)+'%';
- box.append(el('b',{},run?'جارٍ الفحص: '+run.done+' من '+run.total:'اكتمل الفحص: '+urls.length+' رابط'),el('div',{className:'bar'},bar),
+ box.append(el('b',{},run?'جارٍ الفحص: '+run.done+' من '+run.total:'اكتمل الفحص: '+urls.length+' رابط'),el('div',{className:'prog'},bar),
   el('div',{},'✅ تعمل '+n('ok')+'   ❌ معطلة '+n('bad')+'   ⚠️ تحتاج تحققاً '+n('skip')));
  if(!run){const dead=[],part=[],edited=[],fixed=[],unsure=[];
   for(const s of all){const l=links(s).filter(Boolean),bad=l.filter(u=>checked.get(u)==='bad');
@@ -85,7 +77,6 @@ function report(){if(!run&&!checked.size)return;
   if(!dead.length&&!part.length)box.append(el('div',{},'لا توجد روابط معطلة بين ما أمكن فحصه.'));
   if(unsure.length){const d=el('details',{open:!!shown},el('summary',{},'تحتاج تحققاً ('+unsure.length+' إذاعة)'),el('div',{className:'m'},'روابط http أو m3u8 لا يستطيع المتصفح فحصها'),...unsure);box.append(d)}}
  $('rep').replaceChildren(box)}
-$('chk').onclick=()=>check(list());
 // the screen's own list (stations.tsv): name, link, volume, picture, English, Dutch
 let tv=null,tvSha,tvText;const claim=new Map();
 const key=u=>(u||'').trim().replace(/[\/;]+$/,''),loose=u=>key(u).replace(/^https?:\/\//i,''),nkey=n=>(n||'').trim().toLowerCase(),bytes=t=>new TextEncoder().encode(t).length;
@@ -126,18 +117,110 @@ function tvApply(){const all=list();
    if(c.rows.some(r=>r!==row&&key(r[1])===key(u))){drop(row);c.rows.splice(c.rows.indexOf(row),1)}else if(bytes(u)<=160)row[1]=u}
  }
  for(const [s,c] of claim)if(all.includes(s))for(const row of c.rows){while(row.length<7)row.push('');row[7]=String(s.id)}}
+
+const GROUPS=[['قرآن',[['quran_live','إذاعات القرآن'],['reciter','القرّاء']]],['دروس ومعرفة',[['lesson','الدروس'],['translation','ترجمات'],['islamic','إسلامية']]],['قنوات تلفزيون',[['tv','قنوات']]]];
+const ALL=GROUPS.flatMap(g=>g[1].map(x=>[x[0],g[0]+' ← '+x[1]]));
+let sub='quran_live',page=0,searching=false,cur=null,curUrl='',state='stop',vol=70,backup=null;
+const group=()=>GROUPS.find(g=>g[1].some(x=>x[0]===sub));
+const same=s=>list().filter(x=>x.type===s.type);
+function moveTo(s,n){const g=same(s),t=g[Math.max(0,Math.min(g.length-1,n))];if(!t||t===s)return;const down=g.indexOf(t)>g.indexOf(s),a=list();a.splice(a.indexOf(s),1);a.splice(a.indexOf(t)+(down?1:0),0,s);touch();render()}
+function stop(){audio.pause();audio.onerror=audio.onplaying=null;state='stop'}
+// like the app: when the main link fails, the backup links are tried in order
+function play(s,only){stop();cur=s;const a=only?[only]:links(s).filter(Boolean);let n=0;
+ const go=()=>{curUrl=a[n]||'';if(!curUrl){state='bad';return paint()}
+  audio=new Audio(curUrl);audio.volume=vol/100;state='wait';const me=audio;
+  const fail=()=>{if(me!==audio||state==='stop')return;n++;me.onerror=null;go()};
+  me.onplaying=()=>{if(me===audio){state='play';paint()}};me.onerror=fail;me.play().catch(e=>{if(e.name!=='AbortError')fail()});paint()};
+ go()}
+const toggle=s=>{if(cur===s&&(state==='play'||state==='wait')){stop();paint()}else play(s)};
+function step(d){const s=cur||list().find(x=>x.type===sub);if(!s)return;const g=same(s),n=g[(g.indexOf(s)+(cur?d:0)+g.length)%g.length];if(n)play(n)}
+function linkNote(s){const i=links(s).filter(Boolean).indexOf(curUrl);return state==='play'?(i>0?'يعمل البديل '+i:'يعمل الأساسي'):state==='wait'?'جارٍ الاتصال…':state==='bad'?'لا يعمل':'متوقف'}
+const NS='http://www.w3.org/2000/svg';
+function ticks(){const v=document.createElementNS(NS,'svg');v.setAttribute('viewBox','-100 -100 200 200');
+ for(let i=0;i<60;i++){const l=document.createElementNS(NS,'line'),a=i*6*Math.PI/180,r=i%5?89:85;
+  for(const [k,x] of [['x1',Math.sin(a)*r],['y1',-Math.cos(a)*r],['x2',Math.sin(a)*97],['y2',-Math.cos(a)*97],['stroke',i/60*100<=vol?'#2bff95':'#1f5c41'],['stroke-width',2]])l.setAttribute(k,x);v.append(l)}
+ return v}
+function paint(){renderPlayer();renderList()}
+function renderPlayer(){const s=cur||list().find(x=>x.type===sub),g=s?same(s):[];
+ const lcd=el('div',{className:'lcd'},
+  el('div',{className:'l1'},el('span',{},new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})),el('span',{},s?(ALL.find(x=>x[0]===s.type)||[,''])[1]:''),el('b',{},s&&cur?linkNote(s):'متوقف')),
+  el('div',{className:'l2'},el('div',{className:'num'},String(s?g.indexOf(s)+1:0).padStart(3,'0'),el('small',{},' / '+g.length)),el('b',{},s?(s.country_ar||s.country||''):''),el('b',{style:'font-size:34px'},'((أ))')),
+  el('div',{className:'nm'},s?title(s):''),
+  el('div',{className:'pre'},...Array.from({length:9},(_,i)=>{const t=g[i],b=el('button',{className:t&&t===cur?'on':'',disabled:!t,title:t?title(t):''},String(i+1));b.onclick=()=>play(t);return b})));
+ const playing=state==='play'||state==='wait';
+ const mid=el('button',{title:'تشغيل / إيقاف'},el('b',{},vol+'%'),playing&&cur?'❚❚':'▶');mid.onclick=()=>s&&toggle(s);
+ const dial=el('div',{className:'dial'},ticks(),mid);
+ const turn=e=>{const r=dial.getBoundingClientRect();let a=Math.atan2(e.clientX-r.left-r.width/2,r.top+r.height/2-e.clientY)/(2*Math.PI);if(a<0)a+=1;vol=Math.round(a*100);audio.volume=vol/100;dial.firstChild.replaceWith(ticks());mid.firstChild.textContent=vol+'%'};
+ dial.onpointerdown=e=>{if(e.target===mid||mid.contains(e.target))return;dial.setPointerCapture(e.pointerId);turn(e);dial.onpointermove=turn};
+ dial.onpointerup=dial.onpointercancel=()=>dial.onpointermove=null;
+ const prev=el('button',{title:'السابقة'},'◀'),next=el('button',{title:'التالية'},'▶');prev.onclick=()=>step(-1);next.onclick=()=>step(1);
+ $('player').replaceChildren(lcd,el('div',{className:'wheel'},prev,dial,next))}
+function remove(s){if(!confirm('حذف «'+title(s)+'»؟'))return;const t=claim.get(s);if(t&&t.rows.length)t.gone=confirm('حذفها من الشاشة أيضاً؟');if(cur===s){stop();cur=null}list().splice(list().indexOf(s),1);touch();render()}
+function card(s){const g=same(s),n=g.indexOf(s),l=links(s).filter(Boolean),live=cur===s&&state!=='stop';
+ const test=el('button',{className:'w'},live?(state==='play'?'❚❚ إيقاف':state==='wait'?'… اتصال':'✖ لا يعمل'):'▶ تجربة');test.onclick=()=>toggle(s);
+ const edit=el('button',{className:'w'},'✎ تعديل');edit.onclick=()=>show(s);
+ const up=el('button',{title:'لأعلى',disabled:n===0},'▲'),dn=el('button',{title:'لأسفل',disabled:n===g.length-1},'▼');up.onclick=()=>moveTo(s,n-1);dn.onclick=()=>moveTo(s,n+1);
+ const del=el('button',{className:'del',title:'حذف'},'🗑');del.onclick=()=>remove(s);
+ return el('div',{className:'c'+(cur===s?' now':'')},el('b',{},(n+1)+'. '+title(s)),el('div',{className:'m'},[s.country_ar||s.country,s.codec,l.length+' روابط'].filter(Boolean).join(' · ')),el('div',{className:'adm'},test,edit,up,dn,del))}
+function renderList(){const q=searching?$('q').value.trim().toLowerCase():'';
+ const hit=list().filter(s=>q?[s.name,s.names&&s.names.nl,s.names&&s.names.en,s.names&&s.names.ar,s.country_ar].join(' ').toLowerCase().includes(q):s.type===sub);
+ const pages=Math.max(1,Math.ceil(hit.length/20));page=Math.min(page,pages-1);
+ const go=d=>{page+=d;renderList()};
+ const find=el('button',{className:searching?'on':'',title:'بحث'},'🔍');find.onclick=()=>{searching=!searching;$('q').hidden=!searching;page=0;renderList();if(searching)$('q').focus()};
+ const back=el('button',{disabled:page===0},'›'),fwd=el('button',{disabled:page===pages-1},'‹');back.onclick=()=>go(-1);fwd.onclick=()=>go(1);
+ $('pages').replaceChildren(el('span',{className:'m'},'صفحة'),back,el('b',{},(page+1)+' / '+pages),fwd,find);
+ $('list').replaceChildren(...hit.slice(page*20,page*20+20).map(card))}
+function render(){
+ $('main').replaceChildren(...GROUPS.map(g=>{const b=el('button',{className:g===group()?'on':''},g[0]);b.onclick=()=>{sub=g[1][0][0];page=0;render()};return b}));
+ const tabs=group()[1].map(([k,t])=>{const b=el('button',{className:k===sub?'on':''},t);b.onclick=()=>{sub=k;page=0;render()};return b});
+ if(group()===GROUPS[0]){const b=el('button',{},'تسجيلات نادرة');b.onclick=()=>location.href='content.html#reciters';tabs.push(b)}
+ const plus=el('button',{className:'plus',title:'إضافة'},'＋');plus.onclick=add;
+ $('sub').replaceChildren(...tabs,plus);
+ status(list().length+' إذاعة'+(dirty?' · تعديلات غير محفوظة':''));$('chk').disabled=!!run;paint();renderSheet();report()}
+function add(){const ids=list().map(s=>+s.id||0);const s={id:Math.max(0,...ids)+1,name:'',names:{},type:sub,country:'',country_ar:'',stream_url:'',urls:[''],codec:'',bitrate:0,replaces:[]};
+ const was=dirty;list().unshift(s);touch();backup={s,isNew:true,was};open=s;render()}
+function show(s){backup={s,json:JSON.stringify(s),want:claim.has(s)?claim.get(s).want:undefined,was:dirty};open=s;renderSheet()}
+function close(keep){const b=backup;open=null;backup=null;
+ if(!keep&&b){const s=b.s;stop();cur=null;
+  if(b.isNew){list().splice(list().indexOf(s),1);claim.delete(s)}
+  else{for(const k of Object.keys(s))delete s[k];Object.assign(s,JSON.parse(b.json));const c=claim.get(s);if(c){if(b.want===undefined&&!c.rows.length)claim.delete(s);else if(b.want!==undefined)c.want=b.want}}
+  dirty=b.was;$('save').disabled=!dirty}
+ else if(keep&&b){sub=b.s.type;if(b.isNew){searching=false;$('q').hidden=true;page=0}}
+ render()}
+function renderSheet(){const s=open;if(!s||!list().includes(s)){$('sheet').replaceChildren();return}
+ if(!backup||backup.s!==s)backup={s,json:JSON.stringify(s),want:claim.has(s)?claim.get(s).want:undefined,was:dirty};
+ const was=$('sheet').querySelector('.sheet'),at=was?was.scrollTop:0,box=el('div',{className:'sheet'},el('h3',{},backup.isNew?'＋ إضافة':'✎ تعديل'));
+ s.names=s.names||{};
+ box.append(field('الاسم (عربي)',s.names.ar,false,v=>s.names.ar=v),field('English',s.names.en||s.name,true,v=>{s.name=v;s.names.en=v}),field('Nederlands',s.names.nl,true,v=>s.names.nl=v));
+ const a=links(s);if(!a.length)a.push('');
+ a.forEach((u,n)=>{const i=el('input',{value:u,dir:'ltr'});i.oninput=()=>{a[n]=i.value.trim();setLinks(s,a)};
+  const t=el('button',{},'▶ تجربة');t.onclick=()=>{if(!a[n])return;if(cur===s&&curUrl===a[n]&&state!=='stop'){stop();t.textContent='▶ تجربة';return paint()}
+   play(s,a[n]);const me=audio;t.textContent='…';me.addEventListener('playing',()=>t.textContent='⏹ يعمل');me.addEventListener('error',()=>t.textContent='✖ لا يعمل')};
+  const r=el('div',{className:'r'},i,t);
+  if(n){const x=el('button',{className:'del'},'✕');x.onclick=()=>{a.splice(n,1);setLinks(s,a);renderSheet()};r.append(x)}
+  box.append(el('div',{className:'m'},n?'رابط بديل':'الرابط الأساسي'),r)});
+ const more=el('button',{style:'margin-top:8px'},'＋ رابط بديل');more.onclick=()=>{s.urls=[...a,''];touch();renderSheet()};box.append(more);
+ const countries=new Map(list().filter(x=>x.country).map(x=>[x.country,x.country_ar||x.country]));
+ const cs=el('select',{},el('option',{value:''},'— بلا دولة —'),...[...countries].sort((x,y)=>x[1].localeCompare(y[1],'ar')).map(([k,v])=>el('option',{value:k},v)));
+ cs.value=s.country||'';cs.onchange=()=>{s.country=cs.value;s.country_ar=countries.get(cs.value)||'';touch()};
+ const sel=el('select',{},...ALL.map(([k,t])=>el('option',{value:k},t)));sel.value=s.type;sel.onchange=()=>{s.type=sel.value;touch();renderSheet()};
+ const pos=el('input',{type:'number',min:1,max:same(s).length,value:same(s).indexOf(s)+1});pos.onchange=()=>{moveTo(s,(+pos.value||1)-1)};
+ box.append(el('div',{className:'m'},'الدولة'),cs,el('div',{className:'m'},'التبويب'),sel,el('div',{className:'m'},'الترتيب داخل التبويب (من '+same(s).length+')'),pos,tvTick(s));
+ const ok=el('button',{className:'on'},'تم'),no=el('button',{},'إلغاء');
+ ok.onclick=()=>{if(!(s.names.ar||s.name)||!links(s).some(Boolean))return alert('أدخل الاسم والرابط');close(true)};no.onclick=()=>close(false);
+ box.append(el('div',{className:'adm'},ok,no));
+ $('sheet').replaceChildren(el('div',{className:'shade'},box));box.scrollTop=at}
 function tvTick(s){if(!tv)return el('div',{className:'m'},'تعذر تحميل ملف الشاشة');
  const c=claim.get(s),box=el('input',{type:'checkbox',checked:!!(c&&c.want)});box.style.cssText='width:auto;margin:0';
- box.onchange=()=>{const v=claim.get(s)||{rows:[],orig:links(s).filter(Boolean),type:s.type,names:{...s.names}};v.want=box.checked;claim.set(s,v);touch();render()};
- const l=el('label',{className:'r'},box,el('b',{},'📺 أضف أيضاً إلى الشاشة'));
- return el('div',{},l,el('div',{className:'m'},c&&c.rows.length?(c.want?'على الشاشة باسم: '+c.rows.map(r=>r[0]).join('، '):'ستُحذف من الشاشة عند الحفظ'):c&&c.want?'ستُضاف إلى الشاشة عند الحفظ':'غير موجودة على الشاشة'))}
-function render(){const q=$('q').value.trim().toLowerCase();
- $('tabs').replaceChildren(...[['','الكل'],...TABS].map(([k,t])=>{const b=el('button',{className:k===tab?'on':''},t+' '+(k?list().filter(x=>x.type===k).length:list().length));b.onclick=()=>{tab=k;open=null;render()};return b}));
- const hit=list().filter(s=>s===open||(!tab||s.type===tab)&&(!q||[s.name,s.names&&s.names.nl,s.names&&s.names.en,s.names&&s.names.ar,s.country_ar].join(' ').toLowerCase().includes(q)));
- $('list').replaceChildren(...hit.map(card));
- status(list().length+' إذاعة'+(dirty?' · تعديلات غير محفوظة':''));$('chk').disabled=!!run;report()}
-$('q').oninput=render;
-$('add').onclick=()=>{const ids=list().map(s=>+s.id||0);const s={id:Math.max(0,...ids)+1,name:'',names:{},type:tab||'quran_live',country:'',country_ar:'',stream_url:'',urls:[''],codec:'',bitrate:0,replaces:[]};list().unshift(s);open=s;$('q').value='';touch();render()};
+ box.onchange=()=>{const v=claim.get(s)||{rows:[],orig:links(s).filter(Boolean),type:s.type,names:{...s.names}};v.want=box.checked;claim.set(s,v);touch();renderSheet()};
+ return el('div',{},el('label',{className:'r'},box,el('b',{},'📺 أضف أيضاً إلى الشاشة')),el('div',{className:'m'},c&&c.rows.length?(c.want?'على الشاشة باسم: '+c.rows.map(r=>r[0]).join('، '):'ستُحذف من الشاشة عند الحفظ'):c&&c.want?'ستُضاف إلى الشاشة عند الحفظ':'غير موجودة على الشاشة'))}
+function menu(){const shut=()=>$('menu').replaceChildren();
+ const b=(t,f)=>{const e=el('button',{},t);e.onclick=()=>{shut();f()};return e},a=(t,h)=>el('a',{href:h},t);
+ const box=el('div',{className:'sheet menu'},el('h3',{},'أدوات الإدارة'),b('💾 حفظ ونشر',()=>$('save').click()),b('🔍 فحص كل الروابط',()=>{check(list());$('rep').scrollIntoView()}),
+  a('🕌 الأذان','content.html#adhan'),a('🎙️ التسجيلات النادرة','content.html#reciters'),a('🔔 أصوات التذكيرات','content.html#sounds'),a('🖼️ خلفيات الدول','content.html#backgrounds'),a('📺 إذاعات شاشة أثير','screen-stations.html'),a('← لوحة الأكاديمية','admin.html'),b('✕ إغلاق',()=>{}));
+ const shade=el('div',{className:'shade'},box);shade.onclick=e=>{if(e.target===shade)shut()};$('menu').replaceChildren(shade)}
+$('burger').onclick=menu;
+$('q').oninput=()=>{page=0;renderList()};
 $('save').onclick=async()=>{
  for(const s of list()){s.urls=links(s).filter(Boolean);s.stream_url=s.urls[0]||'';s.name=s.name||(s.names&&s.names.ar)||'';
   if(!s.name||!s.urls.length||s.urls.some(u=>!/^https?:\/\//.test(u))){open=s;render();return alert('أكمل الاسم والروابط (تبدأ بـ http) لهذه الإذاعة')}}
