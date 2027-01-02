@@ -57,12 +57,36 @@
   .atheer summary::-webkit-details-marker{display:none}
   .at-arrow{color:var(--green);transition:transform .2s}.atheer details[open] .at-arrow{transform:rotate(180deg)}
   .atheer details[open] summary{border-bottom:1px solid var(--line);padding-bottom:10px}
-  .at-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .at-nums div{background:#f3f7f4;border:1px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;font-size:.75rem;color:var(--muted)}
-  .at-nums b{display:block;font:700 1.6rem "Inter",sans-serif;color:var(--green)}
-  .at-land{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:.9rem}
-  .at-land span{width:90px}.at-land i{flex:1;height:8px;background:#eee;border-radius:9px;overflow:hidden}
-  .at-land u{display:block;height:100%;background:#2bb673}.at-land em{width:30px;font-style:normal;text-align:left}
+  .st-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+  .st-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:800;color:var(--green)}
+  .st-head small{font-weight:500;color:var(--muted);font-size:.75rem}
+  .st-hero{background:linear-gradient(140deg,#0f4d3c,#17694f);color:#fff;border-radius:18px;padding:14px}
+  .st-top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+  .st-top small{opacity:.75;font-weight:400;font-size:.75rem}
+  .st-live{display:inline-block;width:9px;height:9px;border-radius:9px;background:#3ff09a;box-shadow:0 0 0 4px #3ff09a33;margin-inline-end:10px}
+  .st-big{font:800 3.2rem/1.2 "Inter",sans-serif}
+  .st-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .st-two div{background:#ffffff1a;border-radius:12px;padding:8px 12px;font-size:.8rem}
+  .st-two b{display:block;font:800 1.5rem "Inter",sans-serif}
+  .st-line{display:flex;align-items:center;gap:9px;margin:9px 0;font-size:.9rem}
+  .st-code{min-width:30px;text-align:center;font:800 .68rem/1.7 "Inter",sans-serif;background:#eef5f1;color:var(--green);border-radius:6px}
+  .st-line .n{width:105px}.st-line i{flex:1;height:7px;background:#eef2ee;border-radius:9px;overflow:hidden}
+  .st-line u{display:block;height:100%;background:#2bb673;border-radius:9px}
+  .st-line em{min-width:18px;font-style:normal;font-weight:700;text-align:left}
+  .st-line.top{background:#fbf4df;border-radius:12px;padding:10px;font-weight:700}.st-line.top .st-code{background:#f0b02c;color:#fff}
+  .st-line .t{flex:1}
+  .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .st-tile{background:#f6f3e9;border-radius:12px;padding:10px}
+  .st-tile:last-child:nth-child(odd){grid-column:1/-1}
+  .st-tile>span{display:block;color:var(--muted);font-size:.75rem}
+  .st-tile b{display:flex;justify-content:space-between;gap:8px}
+  .st-tile b em{font-style:normal;font-weight:500;color:var(--muted)}
+  .st-seg{display:flex;background:#f1ede0;border-radius:10px;padding:3px}
+  .st-seg button{border:0;background:none;border-radius:8px;padding:3px 12px;font:700 .75rem inherit;font-family:inherit;color:var(--muted);cursor:pointer}
+  .st-seg button.on{background:var(--green);color:#fff}
+  .atheer #atSug:not([open]) summary{border:0;padding:0}.atheer #atSug:not([open]) .at-arrow{transform:none}
+  .st-ok,.st-bad{border-radius:14px;padding:12px;font-weight:700}
+  .st-ok{background:var(--ok-bg);color:var(--ok)}.st-bad{background:var(--bad-bg);color:var(--bad)}
   .atheer h3{margin:12px 0 8px;color:#9a7420;font-size:1rem}
   .at-go{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
   .at-go a{background:var(--green);color:#fff;border-radius:14px;padding:14px 10px;text-align:center;text-decoration:none}
@@ -113,17 +137,17 @@
         <a class="pill" href="/radio.json" target="_blank" rel="noopener">فتح</a>
       </div>
       <h3>إحصاءات التطبيق</h3>
-      <div class="at-nums" id="atNums"></div>
-      <div class="muted" style="margin-top:10px">المتواجدون الآن حسب الدولة</div>
-      <div id="atLands"></div>
-      <div class="muted" id="atNote">جارٍ تحميل الأرقام…</div>
-      <div id="atMore"></div>
-      <h3>الأكثر تشغيلاً</h3>
-      <select id="atDays"><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يوماً</option></select>
-      <div id="atPlays"></div>
-      <h3>الأعطال (7 أيام)</h3>
-      <div id="atCrash"></div>
-      <details id="atSug" style="margin-top:12px">
+      <div class="st-hero">
+        <div class="st-top"><span><span class="st-live"></span>مباشر الآن</span><small>يتحدث كل دقيقة</small></div>
+        <div class="st-big" id="atOnline">–</div>
+        <div id="atNote">جارٍ تحميل الأرقام…</div>
+        <div class="st-two"><div><b id="atToday">–</b>مستخدمو اليوم</div><div><b id="atTotal">–</b>أجهزة مسجّلة</div></div>
+      </div>
+      <div class="st-card"><div class="st-head">🌍 الأجهزة حسب الدولة</div><div id="atLands"></div></div>
+      <div class="st-card"><div class="st-head">📱 الأجهزة <small id="atNew"></small></div><div id="atMore"></div></div>
+      <div class="st-card"><div class="st-head">🏆 الأكثر تشغيلاً <span class="st-seg" id="atDays"><button type="button" class="on" data-d="7">7 أيام</button><button type="button" data-d="30">30 يوماً</button></span></div><div id="atPlays"></div></div>
+      <div class="st-card"><div class="st-head">🛡️ الأعطال <small>آخر 7 أيام</small></div><div id="atCrash"></div></div>
+      <details id="atSug" class="st-card">
         <summary><b>🔗 روابط أضافها المستخدمون</b><span class="at-arrow">▼</span></summary>
         <div id="atKeyBox">
           <p class="muted">هذه الروابط لا تظهر إلا بمفتاح العرض الخاص بك. يُحفظ في هذا المتصفح فقط.</p>
@@ -284,42 +308,55 @@ function onCredential(r){ token=r.credential; load(); }
     fetch(SERVICE).then(function(r){return r.json()}).then(function(r){
       if(!r.ok)throw 0;
       last=r; more(); plays();
-      document.getElementById('atNums').replaceChildren.apply(document.getElementById('atNums'),
-        [[r.online,'يستعملون الآن'],[r.today,'مستخدمو اليوم'],[r.total,'أجهزة مسجّلة']].map(function(x){
-          var d=el('div'); d.append(el('b',x[0]),x[1]); return d}));
-      var list=Object.entries(r.countries).sort(function(a,b){return b[1]-a[1]}), max=list.length?list[0][1]:1;
-      var lands=document.getElementById('atLands');
-      lands.replaceChildren.apply(lands,list.map(function(x){
-        var name='غير معروفة'; try{ if(x[0]!=='ZZ')name=region.of(x[0]) }catch(e){}
-        var row=el('div',undefined,'at-land'), bar=el('i'), fill=el('u'); fill.style.width=(x[1]/max*100)+'%'; bar.append(fill);
-        row.append(el('span',name),bar,el('em',x[1])); return row}));
-      document.getElementById('atNote').textContent=(list.length?'':'لا أحد الآن. ')+'تظهر التفاصيل من النسخة الجديدة فقط، وتتحدث كل دقيقة.';
-    }).catch(function(){document.getElementById('atNote').textContent='تعذر تحميل الأرقام'});
+      $id('atOnline').textContent=r.online; $id('atToday').textContent=r.today; $id('atTotal').textContent=r.total;
+      var now=Object.entries(r.countries).sort(function(a,b){return b[1]-a[1]});
+      $id('atNote').textContent=!r.online?'لا أحد يستعمل التطبيق الآن':'يستعملون التطبيق الآن'+(now.length?' من: '+now.map(function(x){return land(x[0])+(now.length>1?' ('+x[1]+')':'')}).join('، '):'');
+    }).catch(function(){$id('atNote').textContent='تعذر تحميل الأرقام'});
   }
   function $id(i){return document.getElementById(i)}
   function land(c){ if(c==='ZZ')return 'غير معروفة'; try{return region.of(c)}catch(e){return c} }
-  function lines(target,title,rows){
-    target.append(el('div',title,'muted'));
-    if(!rows.length){ target.append(el('div','لا بيانات بعد')); return }
-    rows.forEach(function(x){ var d=el('div'); d.style.cssText='display:flex;justify-content:space-between;gap:12px'; d.append(el('span',x[0]),el('em',x[1])); target.append(d) });
-  }
-  function sorted(map,name){ return Object.entries(map||{}).sort(function(a,b){return b[1]-a[1]}).slice(0,8).map(function(x){return [name?name(x[0]):x[0],x[1]]}) }
+  function sorted(map,name){ return Object.entries(map||{}).sort(function(a,b){return b[1]-a[1]}).slice(0,8).map(function(x){return [name?name(x[0]):x[0],x[1],x[0]]}) }
   var LANGS={ar:'العربية',nl:'الهولندية',en:'الإنجليزية'}, TYPES={phone:'هاتف',tablet:'لوحي'};
+  function empty(){ return el('div','لا بيانات بعد','muted') }
+  function tile(title,rows){
+    var t=el('div',undefined,'st-tile'); t.append(el('span',title));
+    if(!rows.length)t.append(el('b','–'));
+    rows.forEach(function(x){ var b=el('b'); b.append(el('span',x[0])); if(rows.length>1)b.append(el('em',x[1])); t.append(b) });
+    return t;
+  }
   function more(){
-    var m=$id('atMore'); m.replaceChildren();
-    lines(m,'كل الأجهزة حسب الدولة',sorted(last.allCountries,land));
-    lines(m,'إصدار التطبيق',sorted(last.versions));
-    lines(m,'إصدار أندرويد',sorted(last.androids));
-    lines(m,'اللغة',sorted(last.langs,function(k){return LANGS[k]||k}));
-    lines(m,'نوع الجهاز',sorted(last.types,function(k){return TYPES[k]||k}));
-    lines(m,'الشركة المصنّعة',sorted(last.makers));
-    var c=$id('atCrash'); c.replaceChildren(); lines(c,'العدد: '+(last.crashCount||0),last.crashes||[]);
+    var lands=$id('atLands'), list=sorted(last.allCountries,land), sum=list.reduce(function(s,x){return s+x[1]},0);
+    lands.replaceChildren();
+    if(!list.length)lands.append(empty());
+    list.forEach(function(x){
+      var row=el('div',undefined,'st-line'), bar=el('i'), fill=el('u'); fill.style.width=(x[1]/sum*100)+'%'; bar.append(fill);
+      row.append(el('span',x[2]==='ZZ'?'؟':x[2],'st-code'),el('span',x[0],'n'),bar,el('em',x[1])); lands.append(row) });
+    var grid=el('div',undefined,'st-grid');
+    grid.append(tile('إصدار التطبيق',sorted(last.versions)),tile('أندرويد',sorted(last.androids)),
+      tile('اللغة',sorted(last.langs,function(k){return LANGS[k]||k})),tile('نوع الجهاز',sorted(last.types,function(k){return TYPES[k]||k})),
+      tile('الشركة المصنّعة',sorted(last.makers)));
+    $id('atMore').replaceChildren(grid);
+    var fresh=Object.values(last.versions||{}).reduce(function(s,n){return s+n},0);
+    $id('atNew').textContent='من النسخة الجديدة: '+fresh;
+    var c=$id('atCrash'); c.replaceChildren();
+    if(!last.crashCount){ c.append(el('div','✓ لا توجد أعطال','st-ok')); return }
+    c.append(el('div','عدد الأعطال: '+last.crashCount,'st-bad'));
+    (last.crashes||[]).forEach(function(x){ var row=el('div',undefined,'st-line'); var s=el('span',x[0],'t'); s.dir='auto'; s.style.wordBreak='break-all'; row.append(s,el('em',x[1])); c.append(row) });
   }
+  function ranking(target,title,rows){
+    target.append(el('div',title,'muted'));
+    if(!rows.length){ target.append(empty()); return }
+    rows.forEach(function(x,i){ var row=el('div',undefined,'st-line'+(i?'':' top')); row.append(el('span',i+1,'st-code'),el('span',x[0],'t'),el('em',x[1])); target.append(row) });
+  }
+  var days='7';
   function plays(){
-    if(!last)return; var n=$id('atDays').value, t=$id('atPlays'); t.replaceChildren();
-    lines(t,'الإذاعات',last['stations'+n]||[]); lines(t,'التلاوات والتسجيلات',last['files'+n]||[]);
+    if(!last)return; var t=$id('atPlays'); t.replaceChildren();
+    ranking(t,'الإذاعات',last['stations'+days]||[]); ranking(t,'التلاوات والتسجيلات',last['files'+days]||[]);
   }
-  $id('atDays').addEventListener('change',plays);
+  $id('atDays').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return; days=b.dataset.d;
+    this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)}); plays();
+  });
 
   function key(){ try{return localStorage.getItem('atheerViewKey')||''}catch(e){return ''} }
   var typed='';
