@@ -7,9 +7,9 @@ input{width:100%;box-sizing:border-box;border:1px solid #d9d3c2;border-radius:99
 button{border:1px solid #0f4d3c;color:#0f4d3c;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
 .del{border-color:#b4432f;color:#b4432f}.h{cursor:pointer}
 #save{position:fixed;bottom:12px;left:16px;right:16px;max-width:608px;margin:auto;background:#0f4d3c;color:#fff;padding:13px;font-size:16px}
-#save:disabled{opacity:.5}.t{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.on{background:#0f4d3c;color:#fff}select{width:100%;border:1px solid #d9d3c2;border-radius:999px;padding:9px 14px;font:inherit;background:#fff}.row{display:flex;gap:10px;align-items:center}.row>.h{flex:1}.arr{display:flex;flex-direction:column;gap:4px}#chk{display:block;width:100%;margin-top:10px;border-width:2px;padding:10px;font-size:15px;font-weight:bold}.bar{height:8px;border-radius:9px;background:#e6e0d0;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:#0f4d3c}.it{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #eee;padding:8px 0}.it div:last-child{display:flex;gap:4px}summary{cursor:pointer;font-weight:bold;color:#666;margin-top:6px}.badge{font-size:11px;border-radius:999px;padding:2px 8px;background:#eef3ee;color:#0f4d3c;margin-inline-start:6px}.own{background:#fdf0d5;color:#7a5200}.h{min-width:0;overflow-wrap:anywhere}select,input{min-width:0;max-width:100%}.it>div:first-child{min-width:0;overflow-wrap:anywhere}</style></head><body>
+#save:disabled{opacity:.5}.t{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.on{background:#0f4d3c;color:#fff}select{width:100%;border:1px solid #d9d3c2;border-radius:999px;padding:9px 14px;font:inherit;background:#fff}.row{display:flex;gap:10px;align-items:center}.row>.h{flex:1}.arr{display:flex;flex-direction:column;gap:4px}#chk{display:block;width:100%;margin-top:10px;border-width:2px;padding:10px;font-size:15px;font-weight:bold}.bar{height:8px;border-radius:9px;background:#e6e0d0;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:#0f4d3c}.it{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #eee;padding:8px 0}.it div:last-child{display:flex;gap:4px}summary{cursor:pointer;font-weight:bold;color:#666;margin-top:6px}.badge{font-size:11px;border-radius:999px;padding:2px 8px;background:#eef3ee;color:#0f4d3c;margin-inline-start:6px}.own{background:#fdf0d5;color:#7a5200}.h{min-width:0;overflow-wrap:anywhere}select,input{min-width:0;max-width:100%}.it>div:first-child{min-width:0;overflow-wrap:anywhere}input.pos{width:4.6em;flex:none;text-align:center;padding:7px 4px}#cur,#moved{border-color:#0f4d3c}</style></head><body>
 <a href="stations.html">← إذاعات التطبيق</a> · <a href="admin.html">لوحة الإدارة</a><h1>📺 إذاعات شاشة راديو أثير</h1><div class="m" id="st">جارٍ التحميل…</div>
-<div class="m">ما تغيّره هنا يخص الشاشة وحدها ولا يمس التطبيق. بعد الحفظ انتظر 5 دقائق ثم اضغط في الشاشة + ثم «تحديث الروابط».</div>
+<div class="m">ما تغيّره هنا يخص الشاشة وحدها ولا يمس التطبيق. بعد الحفظ انتظر 5 دقائق، ثم في الشاشة انزل إلى آخر قائمة المحطات واضغط «+ إضافة محطة» ثم «تحديث الروابط».<br>لتغيير الترتيب اكتب رقم المحطة الجديد في خانتها: تنتقل في الشاشة المحطات التي حرّكتها فقط، ويبقى ترتيبك من صفحة الراديو لغيرها.</div>
 <div class="r"><input id="q" placeholder="🔍 ابحث بالاسم أو الرابط"><button id="add" disabled>＋ إضافة</button></div>
 <button id="chk" disabled>🔍 فحص كل الروابط</button><div id="rep"></div><div class="t" id="tabs"></div><div id="list"></div><button id="save" disabled>💾 حفظ ملف الشاشة</button>
 <script>
@@ -23,8 +23,8 @@ const verifiable=u=>u.startsWith('https://')&&!/\.m3u8/i.test(u);
 function probe(u){return new Promise(done=>{const a=new Audio();let end=false;
  const fin=ok=>{if(end)return;end=true;clearTimeout(t);a.onloadedmetadata=a.onerror=null;a.removeAttribute('src');a.load();done(ok)};
  const t=setTimeout(()=>fin(false),15000);a.onloadedmetadata=()=>fin(true);a.onerror=()=>fin(false);a.preload='metadata';a.src=u})}
-let rows,sha,saved='',open=null,filter='',audio=new Audio(),appIds=new Set(),appNames=new Set(),appLinks=new Set();
-const TABS=[['','تلقائي (حسب الاسم)'],['quran_live','قرآن: إذاعات'],['reciter','قرآن: قراء'],['translation','قرآن: ترجمات'],['islamic','إسلامية'],['lesson','دروس (تبويب إسلامية)'],['tv','أخرى (قنوات)']];
+let moved=null,rows,sha,saved='',open=null,filter='',audio=new Audio(),appIds=new Set(),appNames=new Set(),appLinks=new Set();
+const TABS=[['','تلقائي (حسب الاسم)'],['quran_live','قرآن: إذاعات'],['reciter','قرآن: قراء'],['translation','قرآن: ترجمات'],['islamic','إسلامية: إذاعات'],['hadith','إسلامية: حديث'],['lesson','دروس (إسلامية: إذاعات)'],['general','عامة'],['tv','عامة (قنوات)']];
 const loose=u=>(u||'').trim().replace(/[\/;]+$/,'').replace(/^https?:\/\//i,''),nkey=n=>(n||'').trim().toLowerCase(),bytes=t=>new TextEncoder().encode(t).length;
 const join=()=>rows.map(r=>r.c.join('\t')).join('\n')+'\n';
 const parse=t=>t.split('\n').map(l=>l.replace(/\r$/,'')).filter(Boolean).map(l=>({c:l.split('\t')}));
@@ -39,11 +39,15 @@ function player(url){const b=el('button',{title:'تجربة'},'▶');b.onclick=(
  audio.pause();audio=new Audio(u);audio.dataset.u=u;b.textContent='…';audio.onplaying=()=>b.textContent='⏹';audio.onerror=()=>b.textContent='✖';audio.play().catch(()=>b.textContent='✖')};return b}
 function remove(r){if(!confirm('حذف «'+r.c[0]+'» من الشاشة؟'))return;rows.splice(rows.indexOf(r),1);if(open===r)open=null;touch();render()}
 function input(r,label,i,ltr){const e=el('input',{value:get(r,i),dir:ltr?'ltr':'rtl'});e.oninput=()=>set(r,i,i===1?e.value.trim():e.value);if(i===1)e.onchange=report;return el('div',{},el('div',{className:'m'},label),e)}
+function move(r,v){const from=rows.indexOf(r),to=Math.min(Math.max(Math.round(+v)-1,0),rows.length-1);
+ if(!v||isNaN(to)||to===from){render();return}
+ rows.splice(from,1);rows.splice(to,0,r);moved=r;render();const m=$('moved')||$('cur');if(m)m.scrollIntoView({block:'center'})}
 function card(r){const mine=!shared(r),tag=el('span',{className:'badge'+(mine?' own':'')},mine?'خاصة بالشاشة':'مشتركة مع التطبيق');
  const head=el('div',{className:'h'},el('b',{},get(r,0)||'إذاعة جديدة'),tag,el('div',{className:'m',dir:'ltr'},get(r,1).slice(0,48)));
  head.onclick=()=>{open=open===r?null:r;render()};
  const x=el('button',{className:'del',title:'حذف'},'✕');x.onclick=()=>remove(r);
- const c=el('div',{className:'c',id:open===r?'cur':''},el('div',{className:'row'},head,player(()=>get(r,1)),x));if(open!==r)return c;
+ const no=el('input',{type:'number',className:'pos',title:'رقم الترتيب',min:1,max:rows.length,value:rows.indexOf(r)+1});no.onchange=()=>move(r,no.value);
+ const c=el('div',{className:'c',id:open===r?'cur':moved===r?'moved':''},el('div',{className:'row'},no,head,player(()=>get(r,1)),x));if(open!==r)return c;
  const sel=el('select',{},...TABS.map(([k,t])=>el('option',{value:k},t)));sel.value=get(r,6);sel.onchange=()=>set(r,6,sel.value);
  c.append(input(r,'الاسم (عربي)',0),input(r,'الرابط',1,true),el('div',{className:'m'},'التبويب في الشاشة'),sel,input(r,'Nederlands',5,true),input(r,'English',4,true),input(r,'الشعار (رابط صورة أو icon:quran)',3,true),input(r,'مستوى الصوت (0 = عادي)',2,true));
  if(r.isNew){const pos=el('select',{},el('option',{value:-1},'آخر القائمة'),...rows.map((o,i)=>o===r?'':el('option',{value:i},'بعد: '+o.c[0])).filter(Boolean));
