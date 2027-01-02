@@ -119,7 +119,7 @@ function tvApply(){const all=list();
  }
  for(const [s,c] of claim)if(all.includes(s))for(const row of c.rows){while(row.length<7)row.push('');row[7]=String(s.id)}}
 
-const GROUPS=[['قرآن',[['quran_live','إذاعات القرآن'],['reciter','القرّاء']]],['دروس ومعرفة',[['lesson','الدروس'],['translation','ترجمات'],['islamic','إسلامية']]],['قنوات تلفزيون',[['tv','قنوات']]]];
+const GROUPS=[['قرآن',[['quran_live','إذاعات القرآن'],['reciter','القرّاء']]],['دروس ومعرفة',[['lesson','حديث'],['translation','ترجمات'],['islamic','إسلامية']]],['قنوات تلفزيون',[['tv','قنوات']]]];
 const ALL=GROUPS.flatMap(g=>g[1].map(x=>[x[0],g[0]+' ← '+x[1]]));
 let sub='quran_live',page=0,searching=false,cur=null,curUrl='',state='stop',vol=70,backup=null;
 const group=()=>GROUPS.find(g=>g[1].some(x=>x[0]===sub));
