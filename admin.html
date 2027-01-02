@@ -117,6 +117,22 @@
       <div class="muted" style="margin-top:10px">المتواجدون الآن حسب الدولة</div>
       <div id="atLands"></div>
       <div class="muted" id="atNote">جارٍ تحميل الأرقام…</div>
+      <div id="atMore"></div>
+      <h3>الأكثر تشغيلاً</h3>
+      <select id="atDays"><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يوماً</option></select>
+      <div id="atPlays"></div>
+      <h3>الأعطال (7 أيام)</h3>
+      <div id="atCrash"></div>
+      <details id="atSug" style="margin-top:12px">
+        <summary><b>🔗 روابط أضافها المستخدمون</b><span class="at-arrow">▼</span></summary>
+        <div id="atKeyBox">
+          <p class="muted">هذه الروابط لا تظهر إلا بمفتاح العرض الخاص بك. يُحفظ في هذا المتصفح فقط.</p>
+          <input id="atKey" type="password" autocomplete="off" placeholder="مفتاح العرض">
+          <button class="chip" id="atKeyGo" type="button">عرض</button>
+        </div>
+        <div class="muted" id="atSugNote"></div>
+        <div id="atSugList"></div>
+      </details>
       </details>
     </div>
     <div class="tiles" id="tiles"></div>
@@ -258,15 +274,16 @@ function onCredential(r){ token=r.credential; load(); }
 })();
 </script>
 <script>
-// أعداد استعمال التطبيق: لا تحوي الخدمة إلا معرّفاً عشوائياً ورمز الدولة ووقت آخر إشارة
+// إحصاءات استعمال التطبيق من خدمة العداد
 (function(){
   var SERVICE='https://script.google.com/macros/s/AKfycbzS9Oqq1eoWBEu3Ll0iDBdg0cBH1b9RMGJ1R8qS2oe_XFcOXfy5xZsk_8rxzXfJ1ggg/exec';
-  var box=document.getElementById('atheer'), region=new Intl.DisplayNames(['ar'],{type:'region'});
+  var box=document.getElementById('atheer'), last=null, region=new Intl.DisplayNames(['ar'],{type:'region'});
   function el(tag,text,cls){var e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(cls)e.className=cls; return e}
   function load(){
     if(!box.open||document.hidden)return;
     fetch(SERVICE).then(function(r){return r.json()}).then(function(r){
       if(!r.ok)throw 0;
+      last=r; more(); plays();
       document.getElementById('atNums').replaceChildren.apply(document.getElementById('atNums'),
         [[r.online,'يستعملون الآن'],[r.today,'مستخدمو اليوم'],[r.total,'أجهزة مسجّلة']].map(function(x){
           var d=el('div'); d.append(el('b',x[0]),x[1]); return d}));
@@ -276,9 +293,57 @@ function onCredential(r){ token=r.credential; load(); }
         var name='غير معروفة'; try{ if(x[0]!=='ZZ')name=region.of(x[0]) }catch(e){}
         var row=el('div',undefined,'at-land'), bar=el('i'), fill=el('u'); fill.style.width=(x[1]/max*100)+'%'; bar.append(fill);
         row.append(el('span',name),bar,el('em',x[1])); return row}));
-      document.getElementById('atNote').textContent=(list.length?'':'لا أحد الآن. ')+'تعدّ الأجهزة من النسخة الجديدة فقط، وتتحدث كل دقيقة.';
+      document.getElementById('atNote').textContent=(list.length?'':'لا أحد الآن. ')+'تظهر التفاصيل من النسخة الجديدة فقط، وتتحدث كل دقيقة.';
     }).catch(function(){document.getElementById('atNote').textContent='تعذر تحميل الأرقام'});
   }
+  function $id(i){return document.getElementById(i)}
+  function land(c){ if(c==='ZZ')return 'غير معروفة'; try{return region.of(c)}catch(e){return c} }
+  function lines(target,title,rows){
+    target.append(el('div',title,'muted'));
+    if(!rows.length){ target.append(el('div','لا بيانات بعد')); return }
+    rows.forEach(function(x){ var d=el('div'); d.style.cssText='display:flex;justify-content:space-between;gap:12px'; d.append(el('span',x[0]),el('em',x[1])); target.append(d) });
+  }
+  function sorted(map,name){ return Object.entries(map||{}).sort(function(a,b){return b[1]-a[1]}).slice(0,8).map(function(x){return [name?name(x[0]):x[0],x[1]]}) }
+  var LANGS={ar:'العربية',nl:'الهولندية',en:'الإنجليزية'}, TYPES={phone:'هاتف',tablet:'لوحي'};
+  function more(){
+    var m=$id('atMore'); m.replaceChildren();
+    lines(m,'كل الأجهزة حسب الدولة',sorted(last.allCountries,land));
+    lines(m,'إصدار التطبيق',sorted(last.versions));
+    lines(m,'إصدار أندرويد',sorted(last.androids));
+    lines(m,'اللغة',sorted(last.langs,function(k){return LANGS[k]||k}));
+    lines(m,'نوع الجهاز',sorted(last.types,function(k){return TYPES[k]||k}));
+    lines(m,'الشركة المصنّعة',sorted(last.makers));
+    var c=$id('atCrash'); c.replaceChildren(); lines(c,'العدد: '+(last.crashCount||0),last.crashes||[]);
+  }
+  function plays(){
+    if(!last)return; var n=$id('atDays').value, t=$id('atPlays'); t.replaceChildren();
+    lines(t,'الإذاعات',last['stations'+n]||[]); lines(t,'التلاوات والتسجيلات',last['files'+n]||[]);
+  }
+  $id('atDays').addEventListener('change',plays);
+
+  function key(){ try{return localStorage.getItem('atheerViewKey')||''}catch(e){return ''} }
+  var typed='';
+  function suggestions(remove){
+    var k=typed||key(); $id('atKeyBox').hidden=!!k; if(!k)return;
+    $id('atSugNote').textContent='جارٍ التحميل…';
+    fetch(SERVICE,{method:'POST',body:JSON.stringify({key:k,remove:remove||''})}).then(function(r){return r.json()}).then(function(r){
+      if(!r.ok){ typed=''; try{localStorage.removeItem('atheerViewKey')}catch(e){} $id('atKeyBox').hidden=false; $id('atSugNote').textContent='المفتاح غير صحيح'; return }
+      try{localStorage.setItem('atheerViewKey',k)}catch(e){}
+      var list=$id('atSugList'); list.replaceChildren();
+      $id('atSugNote').textContent=r.suggestions.length?'':'لا توجد روابط مقترحة بعد';
+      r.suggestions.forEach(function(x){
+        var row=el('div'); row.style.cssText='border-top:1px solid #8884;padding:8px 0';
+        var url=el('code',x.url); url.dir='ltr'; url.style.cssText='display:block;word-break:break-all';
+        var copy=el('button','نسخ','chip'), del=el('button','حذف','chip'); copy.type=del.type='button';
+        copy.onclick=function(){ navigator.clipboard.writeText(x.url).then(function(){copy.textContent='تم النسخ'}) };
+        del.onclick=function(){ if(confirm('حذف هذا الاقتراح؟'))suggestions(x.key) };
+        row.append(el('b',x.name),el('span',' · '+x.day.replace(/(\d{4})(\d\d)(\d\d)/,'$3-$2-$1')+' · '+x.count+'×','muted'),url,copy,del);
+        list.append(row);
+      });
+    }).catch(function(){ $id('atSugNote').textContent='تعذر التحميل' });
+  }
+  $id('atKeyGo').addEventListener('click',function(){ typed=$id('atKey').value.trim(); $id('atKey').value=''; suggestions() });
+  $id('atSug').addEventListener('toggle',function(){ if($id('atSug').open)suggestions() });
   box.addEventListener('toggle',load); setInterval(load,60000);
 })();
 </script>
